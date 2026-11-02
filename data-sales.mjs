@@ -102,27 +102,14 @@ function parseProviderBody(text) {
 
 function providerReference(payload) {
     if (!payload || typeof payload !== "object") return null;
-    const containers = [
-        payload,
-        payload.data,
-        payload.transaction,
-        payload.result,
-        payload.data?.transaction,
-        payload.result?.data,
-    ];
-    for (const container of containers) {
-        if (!container || typeof container !== "object") continue;
-        const reference = container.reference
-            ?? container.Reference
-            ?? container.request_id
-            ?? container.transaction_id
-            ?? container.transactionId
-            ?? container.id;
-        if (typeof reference !== "string" && typeof reference !== "number") continue;
-        const safeReference = String(reference).trim();
-        if (/^[A-Za-z0-9._:-]{1,128}$/.test(safeReference)) return safeReference;
-    }
-    return null;
+    const reference = payload.reference
+        ?? payload.Reference
+        ?? payload.request_id
+        ?? payload.transaction_id
+        ?? payload.transactionId;
+    if (typeof reference !== "string" && typeof reference !== "number") return null;
+    const safeReference = String(reference).trim();
+    return /^[A-Za-z0-9._:-]{1,128}$/.test(safeReference) ? safeReference : null;
 }
 
 function providerOutcome(response, payload) {
@@ -159,34 +146,6 @@ function providerOutcome(response, payload) {
 
     if (response.ok) return "submitted";
     return "pending";
-}
-
-function confirmedProviderOutcome(payload) {
-    const containers = [
-        payload,
-        payload?.data,
-        payload?.transaction,
-        payload?.result,
-        payload?.response,
-        payload?.data?.transaction,
-        payload?.result?.data,
-    ];
-    for (const container of containers) {
-        if (!container || typeof container !== "object") continue;
-        const value = container.status
-            ?? container.Status
-            ?? container.state
-            ?? container.State;
-        if (typeof value !== "string") continue;
-        const status = value.trim().toLowerCase();
-        if (["success", "successful", "completed", "delivered"].includes(status)) {
-            return "successful";
-        }
-        if (["failed", "failure", "rejected", "error", "unsuccessful", "cancelled", "canceled", "declined"].includes(status)) {
-            return "failed";
-        }
-    }
-    return null;
 }
 
 function orderMessage(status, product) {
@@ -331,7 +290,7 @@ async function updateOrderStatus(pool, orderId, status, reference = null) {
         const order = orderRows[0];
         if (!order) throw new Error("Data order disappeared before provider settlement.");
 
-        if (["processing", "pending"].includes(order.status)) {
+        if (order.status === "processing") {
             if (status === "failed") {
                 await connection.execute(
                     "UPDATE sarki_wallets SET balance_kobo = balance_kobo + ? WHERE user_id = ?",
@@ -371,68 +330,6 @@ async function loadOrder(pool, userId, orderId) {
         [userId, orderId],
     );
     return rows[0] || null;
-}
-
-export async function reconcileAlrahuzDataOrder(pool, providerReferenceValue) {
-    const reference = typeof providerReferenceValue === "string"
-        ? providerReferenceValue.trim()
-        : "";
-    if (!/^[A-Za-z0-9._:-]{1,128}$/.test(reference)) {
-        return { reconciled: false, status: null };
-    }
-
-    const [orderRows] = await pool.execute(
-        `SELECT id
-         FROM sarki_data_orders
-         WHERE provider_reference = ? AND status IN ('processing', 'pending')
-         ORDER BY created_at DESC
-         LIMIT 1`,
-        [reference],
-    );
-    const order = orderRows[0];
-    if (!order) return { reconciled: false, status: null };
-
-    const token = process.env.ALRAHUZ_API_TOKEN?.trim();
-    if (!token) {
-        throw new DataSalesError(503, "Data purchases are not configured yet.");
-    }
-
-    let response;
-    try {
-        response = await fetch(`${ALRAHUZ_DATA_URL}${encodeURIComponent(reference)}`, {
-            method: "GET",
-            redirect: "error",
-            signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
-            headers: {
-                Authorization: `Token ${token}`,
-                Accept: "application/json",
-            },
-        });
-    } catch {
-        throw new Error("Alrahuz transaction status could not be checked.");
-    }
-
-    if (!response.ok) {
-        if (response.status >= 500) {
-            throw new Error("Alrahuz transaction status could not be checked.");
-        }
-        return { reconciled: false, status: null };
-    }
-
-    const payload = parseProviderBody(await response.text());
-    const outcome = confirmedProviderOutcome(payload);
-    if (!outcome) return { reconciled: false, status: null };
-
-    await updateOrderStatus(pool, order.id, outcome, reference);
-    const [updatedRows] = await pool.execute(
-        "SELECT status FROM sarki_data_orders WHERE id = ? LIMIT 1",
-        [order.id],
-    );
-    const status = updatedRows[0]?.status || null;
-    return {
-        reconciled: status === "successful" || status === "failed",
-        status,
-    };
 }
 
 export async function purchaseDataBundle(pool, {

@@ -10,7 +10,6 @@ import {
     listDataPlans,
     listRecentDataOrders,
     purchaseDataBundle,
-    reconcileAlrahuzDataOrder,
 } from "./data-sales.mjs";
 const scrypt = promisify(scryptCallback);
 const PORT = Number(process.env.PORT || 3000);
@@ -25,7 +24,6 @@ const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_PER_IP = 30;
 const RATE_LIMIT_PER_PHONE = 8;
 const RATE_LIMIT_DATA_PURCHASES_PER_ACCOUNT = 8;
-const RATE_LIMIT_ALRAHUZ_WEBHOOKS_PER_IP = 120;
 const MAX_REQUEST_BYTES = 16 * 1024;
 const appDirectory = dirname(fileURLToPath(import.meta.url));
 const landingPagePath = resolve(appDirectory, "index.html");
@@ -347,97 +345,6 @@ async function readRawBody(request) {
         chunks.push(chunk);
     }
     return Buffer.concat(chunks);
-}
-
-async function readAlrahuzWebhookPayload(request) {
-    const rawBody = (await readRawBody(request)).toString("utf8");
-    const contentType = String(request.headers["content-type"] || "").toLowerCase();
-    let payload;
-    try {
-        if (contentType.includes("application/x-www-form-urlencoded")) {
-            payload = Object.fromEntries(new URLSearchParams(rawBody));
-        } else {
-            payload = JSON.parse(rawBody);
-        }
-    } catch {
-        throw new HttpError(400, "Invalid Alrahuz webhook payload.");
-    }
-
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-        throw new HttpError(400, "Invalid Alrahuz webhook payload.");
-    }
-
-    if (typeof payload.data === "string") {
-        try {
-            payload.data = JSON.parse(payload.data);
-        } catch {
-            // Some senders use a plain string for data; other fields may still
-            // contain the transaction reference.
-        }
-    }
-    return payload;
-}
-
-function getAlrahuzWebhookReference(payload) {
-    const containers = [
-        payload,
-        payload?.data,
-        payload?.transaction,
-        payload?.result,
-        payload?.data?.transaction,
-        payload?.result?.data,
-    ];
-    const candidates = containers.flatMap((container) => (
-        container && typeof container === "object"
-            ? [
-                container.reference,
-                container.Reference,
-                container.transaction_reference,
-                container.transactionReference,
-                container.request_id,
-                container.transaction_id,
-                container.transactionId,
-                container.id,
-                container.ref,
-            ]
-            : []
-    ));
-    const value = firstDefined(...candidates);
-    if (typeof value !== "string" && typeof value !== "number") return null;
-    const reference = String(value).trim();
-    return /^[A-Za-z0-9._:-]{1,128}$/.test(reference) ? reference : null;
-}
-
-async function handleAlrahuzWebhook(request, response) {
-    const address = getClientAddress(request);
-    consumeRateLimit(`alrahuz-webhook:${address}`, RATE_LIMIT_ALRAHUZ_WEBHOOKS_PER_IP);
-    if (authRateLimits.size > 5000) {
-        const now = Date.now();
-        for (const [key, value] of authRateLimits) {
-            if (now - value.startedAt >= RATE_LIMIT_WINDOW_MS) authRateLimits.delete(key);
-        }
-    }
-
-    const payload = await readAlrahuzWebhookPayload(request);
-    const reference = getAlrahuzWebhookReference(payload);
-    if (!reference) {
-        console.warn("Alrahuz webhook received without a usable transaction reference.");
-        return sendJson(response, 200, { received: true, reconciled: false });
-    }
-
-    try {
-        const result = await reconcileAlrahuzDataOrder(getPool(), reference);
-        return sendJson(response, 200, {
-            received: true,
-            reconciled: result.reconciled,
-            ...(result.status ? { status: result.status } : {}),
-        });
-    } catch (error) {
-        console.error("Alrahuz webhook status lookup failed:", error.message);
-        return sendJson(response, 503, {
-            error: "Provider status could not be checked. Retry this webhook.",
-        });
-    }
 }
 
 function safeEqualHex(left, right) {
@@ -842,13 +749,6 @@ const server = createServer(async (request, response) => {
 
     try {
         pathname = new URL(request.url || "/", "http://localhost").pathname;
-        if (pathname === "/api/webhooks/alrahuzdata") {
-            if (request.method !== "POST") {
-                return sendJson(response, 405, { error: "Method not allowed." }, { Allow: "POST" });
-            }
-            await handleAlrahuzWebhook(request, response);
-            return;
-        }
         if (pathname === "/api/webhooks/payvessel" && request.method === "POST") {
             await handlePayVesselWebhook(request, response);
             return;
