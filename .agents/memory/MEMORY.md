@@ -1,0 +1,1 @@
+- [Sarki database scope](sarki-database-scope.md) — Database changes must preserve the existing API routes and behavior.
