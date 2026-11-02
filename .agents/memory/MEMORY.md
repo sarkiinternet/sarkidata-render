@@ -1,1 +1,2 @@
 - [Sarki database scope](sarki-database-scope.md) — Database changes must preserve the existing API routes and behavior.
+- [Alrahuz order reconciliation](alrahuz-reconciliation.md) — Never retry timed-out purchases blindly; require a documented provider status lookup or callback.

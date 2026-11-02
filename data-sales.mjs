@@ -61,7 +61,7 @@ export const DATA_OFFERS = Object.freeze({
 });
 
 const ALRAHUZ_DATA_URL = "https://alrahuzdata.com.ng/api/data/";
-const PROVIDER_TIMEOUT_MS = 20000;
+const PROVIDER_TIMEOUT_MS = 60000;
 const IDEMPOTENCY_KEY_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
