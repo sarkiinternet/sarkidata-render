@@ -28,6 +28,29 @@ const MAX_REQUEST_BYTES = 16 * 1024;
 const appDirectory = dirname(fileURLToPath(import.meta.url));
 const landingPagePath = resolve(appDirectory, "index.html");
 const sarkiLogoPath = resolve(appDirectory, "sarki-logo.jpg");
+const pwaStaticAssets = new Map([
+    ["/manifest.webmanifest", {
+        path: resolve(appDirectory, "manifest.webmanifest"),
+        contentType: "application/manifest+json; charset=utf-8",
+        cacheControl: "no-cache",
+    }],
+    ["/service-worker.js", {
+        path: resolve(appDirectory, "service-worker.js"),
+        contentType: "application/javascript; charset=utf-8",
+        cacheControl: "no-cache",
+        serviceWorker: true,
+    }],
+    ["/pwa-icon-192.png", {
+        path: resolve(appDirectory, "pwa-icon-192.png"),
+        contentType: "image/png",
+        cacheControl: "public, max-age=31536000, immutable",
+    }],
+    ["/pwa-icon-512.png", {
+        path: resolve(appDirectory, "pwa-icon-512.png"),
+        contentType: "image/png",
+        cacheControl: "public, max-age=31536000, immutable",
+    }],
+]);
 const authRateLimits = new Map();
 
 const PAYVESSEL_API_URL = "https://api.payvessel.com/pms/api/external/request/customerReservedAccount/";
@@ -760,6 +783,19 @@ const server = createServer(async (request, response) => {
 
         if (request.method !== "GET" && request.method !== "HEAD") {
             return sendJson(response, 405, { error: "Method not allowed." }, { Allow: "GET, HEAD" });
+        }
+
+        const pwaAsset = pwaStaticAssets.get(pathname);
+        if (pwaAsset) {
+            const contents = await readFile(pwaAsset.path);
+            response.writeHead(200, {
+                "Cache-Control": pwaAsset.cacheControl,
+                "Content-Length": contents.length,
+                "Content-Type": pwaAsset.contentType,
+                ...(pwaAsset.serviceWorker ? { "Service-Worker-Allowed": "/" } : {}),
+            });
+            response.end(request.method === "HEAD" ? undefined : contents);
+            return;
         }
 
         if (pathname === "/sarki-logo.jpg") {

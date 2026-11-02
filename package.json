@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "build": "mkdir -p dist/public && cp index.html dist/public/index.html"
+    "build": "mkdir -p dist/public && cp index.html manifest.webmanifest service-worker.js pwa-icon-192.png pwa-icon-512.png sarki-logo.jpg dist/public/"
   },
   "dependencies": {
     "pg": "^8.23.1"
