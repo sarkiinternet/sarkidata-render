@@ -62,8 +62,18 @@ export const DATA_OFFERS = Object.freeze({
 
 const ALRAHUZ_DATA_URL = "https://alrahuzdata.com.ng/api/data/";
 const PROVIDER_TIMEOUT_MS = 60000;
+const PROVIDER_STATUS_TIMEOUT_MS = 8000;
+const PROVIDER_TRANSACTIONS_CACHE_MS = 30000;
+const ORDER_RECONCILIATION_INTERVAL_MS = 30000;
+const PROVIDER_MATCH_WINDOW_MS = 5 * 60 * 1000;
+const PROVIDER_MAX_TRANSACTION_PAGES = 30;
 const IDEMPOTENCY_KEY_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+let providerTransactionsCache = { expiresAt: 0, rows: [] };
+let providerTransactionsRequest = null;
+const orderReconciliationInFlight = new Set();
+const lastOrderReconciliationAt = new Map();
 
 export class DataSalesError extends Error {
     constructor(status, message) {
@@ -106,7 +116,8 @@ function providerReference(payload) {
         ?? payload.Reference
         ?? payload.request_id
         ?? payload.transaction_id
-        ?? payload.transactionId;
+        ?? payload.transactionId
+        ?? payload.id;
     if (typeof reference !== "string" && typeof reference !== "number") return null;
     const safeReference = String(reference).trim();
     return /^[A-Za-z0-9._:-]{1,128}$/.test(safeReference) ? safeReference : null;
@@ -146,6 +157,160 @@ function providerOutcome(response, payload) {
 
     if (response.ok) return "submitted";
     return "pending";
+}
+
+async function fetchProviderJson(url, token) {
+    const response = await fetch(url, {
+        method: "GET",
+        redirect: "error",
+        signal: AbortSignal.timeout(PROVIDER_STATUS_TIMEOUT_MS),
+        headers: {
+            Authorization: `Token ${token}`,
+            Accept: "application/json",
+        },
+    });
+    const bodyText = await response.text();
+    return { response, payload: parseProviderBody(bodyText) };
+}
+
+async function getProviderDataTransactions(token) {
+    if (providerTransactionsCache.expiresAt > Date.now()) {
+        return providerTransactionsCache.rows;
+    }
+    if (providerTransactionsRequest) return providerTransactionsRequest;
+
+    providerTransactionsRequest = (async () => {
+        const transactions = [];
+        let nextUrl = ALRAHUZ_DATA_URL;
+        let pageCount = 0;
+
+        while (nextUrl) {
+            if (pageCount >= PROVIDER_MAX_TRANSACTION_PAGES) {
+                throw new Error("Alrahuz transaction list exceeded the reconciliation page limit.");
+            }
+            const pageUrl = new URL(nextUrl);
+            if (
+                pageUrl.protocol !== "https:"
+                || pageUrl.hostname !== "alrahuzdata.com.ng"
+                || !pageUrl.pathname.startsWith("/api/data/")
+            ) {
+                throw new Error("Alrahuz returned an unexpected transaction page URL.");
+            }
+
+            const { response, payload } = await fetchProviderJson(pageUrl.toString(), token);
+            if (!response.ok) {
+                throw new Error(`Alrahuz transaction list returned HTTP ${response.status}.`);
+            }
+
+            const pageRows = Array.isArray(payload)
+                ? payload
+                : payload && typeof payload === "object" && Array.isArray(payload.results)
+                    ? payload.results
+                    : null;
+            if (!pageRows) {
+                throw new Error("Alrahuz transaction list returned an unexpected response.");
+            }
+            transactions.push(...pageRows);
+            pageCount += 1;
+
+            const next = payload && typeof payload === "object" && !Array.isArray(payload)
+                ? payload.next
+                : null;
+            nextUrl = typeof next === "string" && next.trim()
+                ? new URL(next, pageUrl).toString()
+                : null;
+        }
+
+        providerTransactionsCache = {
+            expiresAt: Date.now() + PROVIDER_TRANSACTIONS_CACHE_MS,
+            rows: transactions,
+        };
+        return transactions;
+    })();
+
+    try {
+        return await providerTransactionsRequest;
+    } finally {
+        providerTransactionsRequest = null;
+    }
+}
+
+function normalizedProviderPhone(value) {
+    const digits = String(value || "").replace(/\D/g, "");
+    if (digits.startsWith("234")) return `0${digits.slice(3)}`;
+    if (digits.length === 10) return `0${digits}`;
+    return digits;
+}
+
+function providerTransactionTime(value) {
+    const timestamp = String(value || "").trim();
+    if (!timestamp) return Number.NaN;
+    const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp);
+    // Alrahuz's transaction list returns local Lagos timestamps without an offset.
+    return Date.parse(hasTimezone ? timestamp : `${timestamp}+01:00`);
+}
+
+function matchingProviderTransactions(order, transactions) {
+    const phone = normalizedProviderPhone(providerPhoneNumber(order.recipient_phone_e164));
+    const createdAt = new Date(order.created_at).getTime();
+    if (!phone || !Number.isFinite(createdAt)) return [];
+
+    return transactions.filter((transaction) => {
+        if (!transaction || typeof transaction !== "object") return false;
+        if (normalizedProviderPhone(transaction.mobile_number) !== phone) return false;
+        if (Number(transaction.network) !== Number(order.network_id)) return false;
+        if (Number(transaction.plan) !== Number(order.plan_id)) return false;
+        const transactionTime = providerTransactionTime(transaction.create_date);
+        return Number.isFinite(transactionTime)
+            && Math.abs(transactionTime - createdAt) <= PROVIDER_MATCH_WINDOW_MS;
+    });
+}
+
+async function reconcilePendingDataOrder(pool, order, token) {
+    let providerId = /^\d{1,20}$/.test(String(order.provider_reference || ""))
+        ? String(order.provider_reference)
+        : null;
+
+    if (!providerId) {
+        const transactions = await getProviderDataTransactions(token);
+        const matches = matchingProviderTransactions(order, transactions);
+        if (matches.length !== 1 || !/^\d{1,20}$/.test(String(matches[0]?.id ?? ""))) {
+            return;
+        }
+        providerId = String(matches[0].id);
+    }
+
+    const { response, payload } = await fetchProviderJson(
+        `${ALRAHUZ_DATA_URL}${encodeURIComponent(providerId)}`,
+        token,
+    );
+    if (!response.ok) return;
+
+    const outcome = providerOutcome(response, payload);
+    if (outcome !== "successful" && outcome !== "failed") return;
+    await updateOrderStatus(pool, order.id, outcome, providerId);
+}
+
+function queuePendingOrderReconciliation(pool, order) {
+    const token = process.env.ALRAHUZ_API_TOKEN?.trim();
+    if (!token) return;
+
+    const orderId = String(order.id);
+    const now = Date.now();
+    if (orderReconciliationInFlight.has(orderId)) return;
+    if (now - (lastOrderReconciliationAt.get(orderId) || 0) < ORDER_RECONCILIATION_INTERVAL_MS) return;
+    lastOrderReconciliationAt.set(orderId, now);
+    if (lastOrderReconciliationAt.size > 2000) lastOrderReconciliationAt.clear();
+    orderReconciliationInFlight.add(orderId);
+
+    void reconcilePendingDataOrder(pool, order, token)
+        .catch((error) => {
+            const reason = error instanceof Error ? error.message.slice(0, 160) : "Unknown provider error.";
+            console.warn("[Alrahuz reconciliation] Status check failed; the order remains unresolved.", reason);
+        })
+        .finally(() => {
+            orderReconciliationInFlight.delete(orderId);
+        });
 }
 
 function orderMessage(status, product) {
@@ -290,7 +455,7 @@ async function updateOrderStatus(pool, orderId, status, reference = null) {
         const order = orderRows[0];
         if (!order) throw new Error("Data order disappeared before provider settlement.");
 
-        if (order.status === "processing") {
+        if (order.status === "processing" || order.status === "pending") {
             if (status === "failed") {
                 await connection.execute(
                     "UPDATE sarki_wallets SET balance_kobo = balance_kobo + ? WHERE user_id = ?",
@@ -415,12 +580,17 @@ export async function purchaseDataBundle(pool, {
 
 export async function listRecentDataOrders(pool, userId) {
     const [rows] = await pool.execute(
-        `SELECT id, idempotency_key, recipient_phone_e164, plan_id, amount_kobo, status, provider_reference, created_at
+        `SELECT id, idempotency_key, recipient_phone_e164, network_id, plan_id, amount_kobo, status, provider_reference, created_at
          FROM sarki_data_orders
          WHERE user_id = ?
          ORDER BY created_at DESC
          LIMIT 10`,
         [userId],
     );
+    for (const order of rows) {
+        if (order.status === "pending" || order.status === "processing") {
+            queuePendingOrderReconciliation(pool, order);
+        }
+    }
     return rows.map(serializeOrder);
 }
