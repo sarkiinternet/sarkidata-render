@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SarkiData | Data bundles</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23111111'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='20' font-weight='700' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E">
-    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23b6f36a'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='20' font-weight='700' fill='%23183b2b'%3ES%3C/text%3E%3C/svg%3E">
+    <meta name="theme-color" content="#f1f7e7">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SarkiData">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -242,11 +242,11 @@ input::placeholder, select::placeholder {
 
         :root {
             color-scheme: light;
-            --ink: #111111;
-            --muted: #626262;
-            --green: #eeeeee;
-            --green-dark: #111111;
-            --paper: #ffffff;
+            --ink: #17211c;
+            --muted: #68736c;
+            --green: #b6f36a;
+            --green-dark: #183b2b;
+            --paper: #f1f7e7;
         }
 
         html {
@@ -333,9 +333,9 @@ input::placeholder, select::placeholder {
             width: 26px;
             height: 26px;
             margin-bottom: 22px;
-            border: 3px solid rgba(17, 17, 17, 0.14);
-            border-top-color: #111111;
-            border-left-color: #111111;
+            border: 3px solid rgba(182, 243, 106, 0.24);
+            border-top-color: #9cde4e;
+            border-left-color: #9cde4e;
             border-radius: 50%;
             animation: pwa-launch-spin 850ms linear infinite;
         }
@@ -356,7 +356,7 @@ input::placeholder, select::placeholder {
             overflow: hidden;
             position: relative;
             background:
-                radial-gradient(ellipse at 82% 30%, rgba(17, 17, 17, 0.045), transparent 32rem),
+                radial-gradient(ellipse at 82% 30%, rgba(182, 243, 106, 0.19), transparent 32rem),
                 var(--paper);
         }
 
@@ -365,7 +365,7 @@ input::placeholder, select::placeholder {
             content: "";
             width: 25rem;
             height: 25rem;
-            border: 1px solid rgba(17, 17, 17, 0.08);
+            border: 1px solid rgba(24, 59, 43, 0.08);
             border-radius: 50%;
             right: -10rem;
             top: 18rem;
@@ -452,16 +452,16 @@ input::placeholder, select::placeholder {
             align-items: center;
             gap: 13px;
             width: min(100%, 370px);
-            min-height: 70px;
-            padding: 10px 17px;
-            border: 1px solid #111111;
-            border-radius: 999px;
-            background: linear-gradient(125deg, #080808 0%, #242424 100%);
+            min-height: 76px;
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 23px;
+            background: linear-gradient(125deg, #123b2b 0%, #1c5037 62%, #2a6746 100%);
             color: #fff;
             font: inherit;
             text-align: left;
             cursor: pointer;
-            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            box-shadow: 0 17px 36px rgba(24, 59, 43, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
             transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
         }
 
@@ -470,19 +470,19 @@ input::placeholder, select::placeholder {
             z-index: -1;
             inset: 0;
             background:
-                radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.12), transparent 44%),
+                radial-gradient(circle at 100% 0%, rgba(194, 255, 127, 0.2), transparent 44%),
                 linear-gradient(120deg, rgba(255, 255, 255, 0.08), transparent 46%);
             content: "";
         }
 
         .install-button:hover:not(:disabled) {
             transform: translateY(-3px) scale(1.01);
-            filter: brightness(1.16);
-            box-shadow: 0 20px 38px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            filter: saturate(1.1) brightness(1.06);
+            box-shadow: 0 22px 42px rgba(24, 59, 43, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
         }
 
         .install-button:focus-visible {
-            outline: 3px solid #555555;
+            outline: 3px solid #a9eb5d;
             outline-offset: 4px;
         }
 
@@ -497,9 +497,9 @@ input::placeholder, select::placeholder {
             height: 46px;
             place-items: center;
             border-radius: 50%;
-            background: #ffffff;
-            color: #111111;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+            background: linear-gradient(145deg, #d1ff8d, #a3e64c);
+            color: #183b2b;
+            box-shadow: 0 5px 15px rgba(182, 243, 106, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.68);
         }
 
         .install-button-icon svg {
@@ -527,7 +527,7 @@ input::placeholder, select::placeholder {
         }
 
         .install-button-kicker {
-            color: #d7d7d7;
+            color: #d1ff8d;
             font-size: 9px;
             font-weight: 850;
             letter-spacing: 0.17em;
@@ -554,7 +554,7 @@ input::placeholder, select::placeholder {
             place-items: center;
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 50%;
-            color: #ffffff;
+            color: #e1ffc1;
             font-size: 19px;
             font-weight: 650;
         }
@@ -2719,405 +2719,6 @@ input::placeholder, select::placeholder {
         white-space: normal;
     }
 }
-
-/* Monochrome refresh: retain carrier identity marks, neutralize app chrome. */
-body,
-.landing-page,
-.app-screen {
-    background-color: #ffffff;
-    color: #111111;
-}
-
-.landing-page {
-    background:
-        radial-gradient(ellipse at 82% 30%, rgba(17, 17, 17, 0.045), transparent 32rem),
-        #ffffff;
-}
-
-.app-screen {
-    background:
-        radial-gradient(ellipse at 88% 18%, rgba(17, 17, 17, 0.035), transparent 26rem),
-        #ffffff;
-}
-
-.landing-page::after,
-.bundle-orbit,
-.bundle-orbit::before,
-.bundle-orbit::after {
-    border-color: rgba(17, 17, 17, 0.09);
-}
-
-.site-header,
-.app-header,
-.trust-strip {
-    border-color: rgba(17, 17, 17, 0.12);
-}
-
-.brand-mark {
-    background: #eeeeee;
-}
-
-.brand-logo {
-    filter: grayscale(1) contrast(1.15);
-}
-
-.mtn-logo,
-.carrier-logo--mtn,
-.carrier-logo--airtel {
-    filter: grayscale(1);
-}
-
-.login-button,
-.auth-submit,
-#purchase-page .submit-btn,
-.back-exit-notice {
-    background: #111111;
-    color: #ffffff;
-    box-shadow: 0 9px 22px rgba(0, 0, 0, 0.16);
-}
-
-.login-button:hover,
-.auth-submit:hover,
-#purchase-page .submit-btn:hover {
-    background: #303030;
-}
-
-.login-button:focus-visible,
-.back-home-button:focus-visible,
-.install-button:focus-visible,
-.auth-submit:focus-visible,
-.auth-switch button:focus-visible,
-.passkey-login-button:focus-visible,
-.passkey-setup-button:focus-visible,
-.passkey-dismiss-button:focus-visible,
-.wallet-action:focus-visible,
-.screen-back-button:focus-visible,
-.deposit-toggle:focus-visible,
-.network-option:focus-visible,
-.tiktok-feature-button:focus-visible,
-.tiktok-plan-button:focus-visible,
-.plan-select-button:focus-visible,
-.plan-retry-button:focus-visible,
-#purchase-page .quick-amounts button:focus-visible,
-#purchase-page .submit-btn:focus-visible {
-    outline-color: #111111;
-}
-
-.install-button {
-    min-height: 68px;
-    border-radius: 999px;
-    background: linear-gradient(125deg, #080808 0%, #242424 100%);
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-.install-button-icon {
-    background: #ffffff;
-    color: #111111;
-}
-
-.install-button-kicker {
-    color: #dddddd;
-}
-
-.install-button-arrow {
-    border-color: rgba(255, 255, 255, 0.32);
-    color: #ffffff;
-}
-
-.install-feedback {
-    border-color: #e2e2e2;
-    background: #ffffff;
-    color: #444444;
-}
-
-.eyebrow,
-.screen-kicker,
-.hero-copy h1 span,
-.store-badge-icon,
-.footer-contact a,
-.auth-switch button {
-    color: #333333;
-}
-
-.eyebrow::before,
-.trust-points span::before {
-    background: #111111;
-    box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.1);
-}
-
-.hero-note,
-.trust-copy,
-.trust-points,
-.site-footer,
-.footer-contact {
-    color: #686868;
-}
-
-.bundle-card,
-.wallet-card-face,
-.tiktok-landing-feature,
-.tiktok-plan-feature {
-    border-color: #303030;
-    background: linear-gradient(135deg, #111111 0%, #303030 100%);
-    color: #ffffff;
-    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.18);
-}
-
-.bundle-card::after,
-.wallet-card-face::after {
-    border-color: rgba(255, 255, 255, 0.22);
-    box-shadow: 0 0 0 18px rgba(255, 255, 255, 0.035), 0 0 0 38px rgba(255, 255, 255, 0.025);
-}
-
-.bundle-card-top,
-.bundle-amount small,
-.bundle-card-bottom,
-.wallet-card-top,
-.wallet-status,
-.wallet-balance-label,
-.wallet-card-bottom span,
-.tiktok-feature-description,
-.tiktok-feature-meta span,
-.tiktok-plan-feature p,
-.tiktok-feature-price small {
-    color: #d1d1d1;
-}
-
-.bundle-price,
-.tiktok-feature-badge,
-.tiktok-landing-feature h2 span,
-.tiktok-feature-price,
-.tiktok-plan-feature h2 span,
-.tiktok-plan-price {
-    color: #ffffff;
-}
-
-.tiktok-feature-badge,
-.tiktok-feature-buy,
-.tiktok-feature-meta span {
-    border-color: rgba(255, 255, 255, 0.22);
-    background-color: rgba(255, 255, 255, 0.06);
-}
-
-.tiktok-feature-button,
-.tiktok-plan-button,
-.plan-row-special .plan-select-button {
-    border: 1px solid #ffffff;
-    background: #ffffff;
-    color: #111111;
-}
-
-.tiktok-feature-button:hover,
-.tiktok-plan-button:hover {
-    background: #e7e7e7;
-}
-
-.store-badge,
-.auth-panel,
-.plans-panel,
-.purchase-panel,
-.deposit-details {
-    border-color: #e5e5e5;
-    background: #ffffff;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.06);
-}
-
-.auth-form label,
-#purchase-page label {
-    color: #444444;
-}
-
-.auth-form input,
-#purchase-page input,
-#purchase-page select {
-    border-color: #d8d8d8;
-    background: #ffffff;
-}
-
-.auth-form input:focus,
-#purchase-page input:focus,
-#purchase-page select:focus {
-    border-color: #111111;
-    box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.1);
-}
-
-.signup-handoff-message {
-    border-color: #dddddd;
-    background: #f5f5f5;
-    color: #333333;
-}
-
-.signup-handoff-message::before {
-    background: #111111;
-    box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.1);
-}
-
-.passkey-login-button {
-    border-color: #dedede;
-    background: #f7f7f7;
-    color: #111111;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06), inset 0 1px 0 #ffffff;
-}
-
-.passkey-login-button:hover:not(:disabled) {
-    border-color: #aaaaaa;
-    background: #eeeeee;
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.09), inset 0 1px 0 #ffffff;
-}
-
-.passkey-login-icon {
-    color: #111111;
-}
-
-.auth-divider::before,
-.auth-divider::after {
-    background: #dedede;
-}
-
-.passkey-setup-dialog {
-    border-color: #e2e2e2;
-    background: #ffffff;
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.22);
-}
-
-.passkey-dialog-icon {
-    border-color: #e2e2e2;
-    background: #eeeeee;
-    color: #111111;
-    box-shadow: none;
-}
-
-.passkey-dialog-kicker {
-    color: #555555;
-}
-
-.wallet-card-back {
-    background: linear-gradient(140deg, #171717 0%, #383838 100%);
-}
-
-.wallet-status::before {
-    background: #ffffff;
-    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
-}
-
-.wallet-action-data,
-.deposit-toggle,
-#wallet-page .wallet-actions .deposit-toggle {
-    background: #111111;
-    color: #ffffff;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
-}
-
-.wallet-action-data:hover,
-.deposit-toggle:hover,
-#wallet-page .wallet-actions .deposit-toggle:hover {
-    background: #303030;
-}
-
-.wallet-action-secondary,
-.screen-back-button,
-.back-home-button {
-    background: #eeeeee;
-    color: #222222;
-}
-
-.network-option {
-    border-color: #dddddd;
-    background: #ffffff;
-    color: #555555;
-}
-
-.network-option[aria-pressed="true"] {
-    border-color: #111111;
-    background: #111111;
-    color: #ffffff;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-}
-
-.plan-table-wrap {
-    border-color: #dddddd;
-}
-
-.plan-table th {
-    background: #f2f2f2;
-    color: #555555;
-}
-
-.plan-table td,
-.plan-table tbody tr.plan-row-special td {
-    border-top-color: #e5e5e5;
-}
-
-.plan-table tbody tr:hover,
-.plan-table tbody tr.is-selected,
-.plan-row-special td {
-    background: #f7f7f7;
-}
-
-.plan-network {
-    background: #eeeeee;
-    color: #333333;
-}
-
-.plan-select-button {
-    border-color: #cccccc;
-    background: #ffffff;
-    color: #111111;
-}
-
-.plan-select-button:hover {
-    border-color: #111111;
-    background: #f0f0f0;
-}
-
-.plan-row-special td:first-child {
-    border-left-color: #111111;
-}
-
-.plan-row-special .plan-network {
-    background: #111111;
-    color: #ffffff;
-}
-
-.plan-row-special .plan-select-button {
-    border-color: #111111;
-    background: #111111;
-    color: #ffffff;
-}
-
-.selected-bundle,
-#purchase-page .quick-amounts button {
-    border-color: #dddddd;
-    background: #f3f3f3;
-    color: #222222;
-}
-
-#purchase-page .quick-amounts button:hover,
-#purchase-page .quick-amounts button:focus-visible {
-    border-color: #111111;
-    background: #111111;
-    color: #ffffff;
-}
-
-.purchase-message {
-    border-color: #dddddd;
-    background: #f5f5f5;
-    color: #333333;
-}
-
-.order-history {
-    border-top-color: #e5e5e5;
-}
-
-.order-history-list li {
-    border-color: #e2e2e2;
-    color: #555555;
-}
-
-.back-home-button:hover {
-    background: #dddddd;
-    color: #111111;
-}
     </style>
     
 </head>
@@ -3155,8 +2756,8 @@ body,
                             </svg>
                         </span>
                         <span class="install-button-copy">
-                            <span class="install-button-kicker">One-click install</span>
-                            <span id="install-button-label" class="install-button-label">Download SarkiData</span>
+                            <span class="install-button-kicker">Install in one tap</span>
+                            <span id="install-button-label" class="install-button-label">One-click download</span>
                         </span>
                         <span id="install-button-arrow" class="install-button-arrow" aria-hidden="true">→</span>
                     </button>
@@ -3703,14 +3304,6 @@ body,
             }
         }
 
-        function hasExpiredSessionInBrowser() {
-            try {
-                return window.localStorage.getItem(LOGIN_REQUIRED_STORAGE_KEY) === '1';
-            } catch {
-                return false;
-            }
-        }
-
         function clearLoginRequiredInBrowser() {
             try {
                 window.localStorage.removeItem(LOGIN_REQUIRED_STORAGE_KEY);
@@ -3900,9 +3493,7 @@ body,
         }
 
         async function updatePasskeyLoginAvailability() {
-            const available = (await platformPasskeysAvailable())
-                && hasAuthenticatedBefore()
-                && hasExpiredSessionInBrowser();
+            const available = await platformPasskeysAvailable();
             loginPasskeyButton.hidden = !available;
             loginAuthDivider.hidden = !available;
             passkeyDeviceNote.hidden = !available;
@@ -4048,7 +3639,7 @@ body,
         }
 
         function scheduleAutomaticPasskeySignIn() {
-            if (!hasPasskeyOnThisDevice() || !hasExpiredSessionInBrowser()) return;
+            if (!hasPasskeyOnThisDevice()) return;
             window.setTimeout(() => {
                 if (!currentUser && !loginPage.hidden) {
                     void signInWithPasskey({ automatic: true });
@@ -4065,8 +3656,8 @@ body,
                 installAppButton.disabled = true;
                 return;
             }
-            installButtonLabel.textContent = 'Download SarkiData';
-            installButtonKicker.textContent = 'One-click install';
+            installButtonLabel.textContent = 'One-click download';
+            installButtonKicker.textContent = 'Install in one tap';
             installButtonArrow.textContent = '→';
             installButtonIcon.classList.remove('is-installed');
             installAppButton.disabled = false;
@@ -4146,7 +3737,6 @@ body,
         function showLoginPage({ historyMode = 'push' } = {}) {
             if (currentUser) return showWalletPage({ historyMode });
             document.getElementById('login-error').textContent = '';
-            void updatePasskeyLoginAvailability();
             const requireLogin = isLoginRequiredInBrowser();
             document.querySelectorAll('[data-auth-home]').forEach((button) => {
                 button.hidden = requireLogin;
