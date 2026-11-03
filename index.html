@@ -16,7 +16,10 @@
         (() => {
             const standalone = window.matchMedia?.('(display-mode: standalone)').matches
                 || window.navigator.standalone === true;
-            if (standalone) document.documentElement.classList.add('pwa-standalone');
+            if (standalone) {
+                document.documentElement.classList.add('pwa-standalone');
+                window.__sarkiPwaLaunchStartedAt = performance.now();
+            }
         })();
     </script>
     <style>
@@ -444,56 +447,182 @@ input::placeholder, select::placeholder {
         }
 
         .install-button {
-            position: relative;
-            display: inline-flex;
+            display: flex;
+            width: 100%;
             align-items: center;
             justify-content: center;
-            gap: 13px;
-            min-height: 62px;
-            padding: 0 25px;
-            border: 1px solid rgba(24, 59, 43, 0.08);
-            border-radius: 20px;
-            background: linear-gradient(115deg, #c5ff83 0%, #a9eb5d 100%);
-            color: #183b2b;
+            min-height: 58px;
+            padding: 0 24px;
+            border: 0;
+            border-radius: 999px;
+            background: #0b57d0;
+            color: #fff;
             font: inherit;
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 800;
-            letter-spacing: -0.01em;
             cursor: pointer;
-            box-shadow: 0 14px 30px rgba(116, 170, 62, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-            transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+            box-shadow: 0 6px 16px rgba(11, 87, 208, 0.19);
+            transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
         }
 
         .install-button:hover:not(:disabled) {
-            transform: translateY(-3px);
-            filter: saturate(1.08) brightness(1.02);
-            box-shadow: 0 18px 34px rgba(116, 170, 62, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            transform: translateY(-1px);
+            background: #0849b4;
+            box-shadow: 0 9px 20px rgba(11, 87, 208, 0.25);
         }
 
         .install-button:focus-visible {
-            outline: 3px solid #183b2b;
+            outline: 3px solid #0b57d0;
             outline-offset: 4px;
         }
 
         .install-button:disabled {
             cursor: default;
-            opacity: 0.82;
+            background: #5f8fdc;
+            box-shadow: none;
         }
 
-        .install-button-icon {
+        .store-install-card {
+            width: min(100%, 490px);
+            margin-top: 28px;
+            padding: 22px;
+            border: 1px solid rgba(23, 33, 28, 0.08);
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 18px 48px rgba(31, 49, 37, 0.1);
+            backdrop-filter: blur(12px);
+        }
+
+        .store-app-heading {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+
+        .install-app-icon {
+            position: relative;
+            display: grid;
+            width: 88px;
+            height: 88px;
+            flex: 0 0 88px;
+            place-items: center;
+        }
+
+        .install-app-icon > img {
             display: block;
-            width: 38px;
-            height: 38px;
-            padding: 9px;
-            border-radius: 50%;
-            background: rgba(24, 59, 43, 0.1);
-            color: #183b2b;
-            flex: 0 0 auto;
+            width: 72px;
+            height: 72px;
+            border-radius: 21px;
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(22, 39, 29, 0.12);
+            object-fit: cover;
+        }
+
+        .install-progress-ring {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            transform: rotate(-90deg);
+        }
+
+        .install-progress-track,
+        .install-progress-value {
+            fill: none;
+            stroke-width: 4;
+        }
+
+        .install-progress-track {
+            stroke: rgba(11, 87, 208, 0.12);
+            opacity: 0;
+            transition: opacity 180ms ease;
+        }
+
+        .install-progress-value {
+            stroke: #0b57d0;
+            stroke-dasharray: 289.03;
+            stroke-dashoffset: 289.03;
+            stroke-linecap: round;
+            opacity: 0;
+        }
+
+        .store-install-card.is-installing .install-progress-value,
+        .store-install-card.is-installed .install-progress-value {
+            opacity: 1;
+        }
+
+        .store-install-card.is-installing .install-progress-track,
+        .store-install-card.is-installed .install-progress-track {
+            opacity: 1;
+        }
+
+        .store-install-card.is-installed .install-progress-value {
+            stroke: #188038;
+        }
+
+        .store-app-copy {
+            min-width: 0;
+        }
+
+        .store-app-copy h2 {
+            margin: 0 0 5px;
+            color: #202124;
+            font-size: clamp(22px, 5.5vw, 28px);
+            font-weight: 650;
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+        }
+
+        .store-app-copy p {
+            margin: 0;
+            color: #1967d2;
+            font-size: 14px;
+            font-weight: 550;
+            line-height: 1.4;
+        }
+
+        .store-app-facts {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin: 20px 0 18px;
+            padding: 16px 0;
+            border-block: 1px solid rgba(32, 33, 36, 0.1);
+        }
+
+        .store-app-fact {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            padding: 0 7px;
+            color: #5f6368;
+            text-align: center;
+        }
+
+        .store-app-fact + .store-app-fact {
+            border-left: 1px solid rgba(32, 33, 36, 0.16);
+        }
+
+        .store-app-fact strong {
+            max-width: 100%;
+            color: #303134;
+            font-size: clamp(10px, 2.9vw, 13px);
+            font-weight: 720;
+            line-height: 1.25;
+            white-space: nowrap;
+        }
+
+        .store-app-fact span {
+            font-size: 12px;
+            line-height: 1.2;
         }
 
         .install-feedback {
-            max-width: 390px;
-            margin: 0;
+            max-width: none;
+            margin: 13px 0 0;
             padding: 11px 14px;
             border: 1px solid rgba(24, 59, 43, 0.1);
             border-radius: 14px;
@@ -577,15 +706,7 @@ input::placeholder, select::placeholder {
         }
 
         .hero-actions {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            margin-top: 31px;
-        }
-
-        .hero-note {
-            color: #758078;
-            font-size: 12px;
+            display: block;
         }
 
         .bundle-showcase {
@@ -1070,19 +1191,8 @@ input::placeholder, select::placeholder {
                 font-size: clamp(48px, 12vw, 70px);
             }
 
-            .hero-description {
-                font-size: 15px;
-            }
-
-            .hero-actions {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 12px;
-            }
-
-            .hero-actions .install-button {
-                width: min(100%, 340px);
-                white-space: nowrap;
+            .store-install-card {
+                padding: 18px;
             }
 
             .bundle-showcase {
@@ -1135,11 +1245,6 @@ input::placeholder, select::placeholder {
             .landing-content,
             .site-footer {
                 width: calc(100% - 28px);
-            }
-
-            .hero-actions {
-                align-items: flex-start;
-                flex-direction: column;
             }
 
             .bundle-orbit {
@@ -2493,17 +2598,41 @@ input::placeholder, select::placeholder {
             <section class="hero-copy" aria-labelledby="landing-title">
                 <span class="eyebrow">Your data, sorted</span>
                 <h1 id="landing-title">More data.<br><span>More living.</span></h1>
-                <p class="hero-description">Stay online for the things that matter. Find a data bundle that fits your day and get connected in a few simple steps.</p>
                 <div class="hero-actions">
-                    <button id="install-app-button" class="install-button" type="button" aria-describedby="install-feedback">
-                        <span id="install-button-label">Download SarkiData</span>
-                        <svg class="install-button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M12 3.75v10.5m0 0 4-4m-4 4-4-4M5.75 16.5v2A1.75 1.75 0 0 0 7.5 20.25h9a1.75 1.75 0 0 0 1.75-1.75v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
-                    <span class="hero-note">Add SarkiData to your home screen for one-tap access.</span>
+                    <section id="install-app-card" class="store-install-card" aria-label="Install SarkiData">
+                        <div class="store-app-heading">
+                            <div id="install-app-icon" class="install-app-icon" role="img" aria-label="SarkiData app icon">
+                                <img src="/pwa-icon-192.png" alt="">
+                                <svg class="install-progress-ring" viewBox="0 0 100 100" aria-hidden="true">
+                                    <circle class="install-progress-track" cx="50" cy="50" r="46"></circle>
+                                    <circle id="install-progress-circle" class="install-progress-value" cx="50" cy="50" r="46"></circle>
+                                </svg>
+                            </div>
+                            <div class="store-app-copy">
+                                <h2>SarkiData</h2>
+                                <p>Sarki Internet Services</p>
+                            </div>
+                        </div>
+                        <div class="store-app-facts" aria-label="App features">
+                            <div class="store-app-fact">
+                                <strong>MTN &amp; Airtel</strong>
+                                <span>Networks</span>
+                            </div>
+                            <div class="store-app-fact">
+                                <strong>Data</strong>
+                                <span>Bundles</span>
+                            </div>
+                            <div class="store-app-fact">
+                                <strong>Wallet</strong>
+                                <span>Top-ups</span>
+                            </div>
+                        </div>
+                        <button id="install-app-button" class="install-button" type="button" aria-describedby="install-feedback">
+                            <span id="install-button-label">Install</span>
+                        </button>
+                        <p id="install-feedback" class="install-feedback" role="status" aria-live="polite" hidden></p>
+                    </section>
                 </div>
-                <p id="install-feedback" class="install-feedback" role="status" aria-live="polite" hidden></p>
                 <p id="auth-connection-status" class="auth-error" role="status" aria-live="polite" hidden></p>
             </section>
 
@@ -2857,6 +2986,8 @@ input::placeholder, select::placeholder {
         const landingLoginButton = document.getElementById('login-button');
         const installAppButton = document.getElementById('install-app-button');
         const installButtonLabel = document.getElementById('install-button-label');
+        const installAppCard = document.getElementById('install-app-card');
+        const installProgressCircle = document.getElementById('install-progress-circle');
         const installFeedback = document.getElementById('install-feedback');
         const pwaLaunchSplash = document.getElementById('pwa-launch-splash');
         const isStandalonePwa = document.documentElement.classList.contains('pwa-standalone');
@@ -2890,6 +3021,9 @@ input::placeholder, select::placeholder {
         const orderHistoryList = document.getElementById('order-history-list');
         const SESSION_IDLE_TIMEOUT_MS = 5 * 60 * 1000;
         const SESSION_REFRESH_INTERVAL_MS = 10 * 1000;
+        const INSTALL_PROGRESS_MIN_MS = 10 * 1000;
+        const INSTALL_CONFIRMATION_TIMEOUT_MS = 45 * 1000;
+        const INSTALL_PROGRESS_CIRCUMFERENCE = 289.03;
         const LOGIN_REQUIRED_STORAGE_KEY = 'sarki:login-required';
         const HAS_AUTHENTICATED_STORAGE_KEY = 'sarki:has-authenticated';
         const BACK_EXIT_CONFIRMATION_MS = 2200;
@@ -2918,7 +3052,13 @@ input::placeholder, select::placeholder {
         let backExitNoticeTimer = null;
         let exitingAfterConfirmedBack = false;
         let deferredInstallPrompt = null;
-        let appInstallAccepted = false;
+        let appInstallConfirmed = false;
+        let installPromptActive = false;
+        let installProgressActive = false;
+        let installProgressStartedAt = 0;
+        let installProgressFrame = 0;
+        let installConfirmationTimer = 0;
+        let pwaLaunchDismissRequested = false;
 
         function displayPage(page, focusTarget, { historyMode = 'push' } = {}) {
             if (historyMode === 'push') {
@@ -3019,15 +3159,91 @@ input::placeholder, select::placeholder {
         }
 
         function isSarkiInstalled() {
-            return appInstallAccepted
+            return appInstallConfirmed
                 || window.matchMedia('(display-mode: standalone)').matches
                 || navigator.standalone === true;
         }
 
+        function setInstallProgress(progress) {
+            const boundedProgress = Math.max(0, Math.min(1, progress));
+            installProgressCircle.style.strokeDashoffset = String(
+                INSTALL_PROGRESS_CIRCUMFERENCE * (1 - boundedProgress)
+            );
+        }
+
+        function finishInstallProgress() {
+            if (installProgressFrame) window.cancelAnimationFrame(installProgressFrame);
+            window.clearTimeout(installConfirmationTimer);
+            installProgressActive = false;
+            appInstallConfirmed = true;
+            installAppCard.classList.remove('is-installing');
+            installAppCard.classList.add('is-installed');
+            installAppButton.disabled = true;
+            installAppButton.removeAttribute('aria-busy');
+            installButtonLabel.textContent = 'Installed';
+            installFeedback.textContent = 'SarkiData is installed and ready to open.';
+            installFeedback.hidden = false;
+            setInstallProgress(1);
+        }
+
+        function startInstallProgress() {
+            if (installProgressActive) return;
+            installProgressActive = true;
+            installProgressStartedAt = performance.now();
+            installAppCard.classList.remove('is-installed');
+            installAppCard.classList.add('is-installing');
+            installAppButton.disabled = true;
+            installAppButton.setAttribute('aria-busy', 'true');
+            installButtonLabel.textContent = 'Installing…';
+            installFeedback.textContent = 'Installing SarkiData…';
+            installFeedback.hidden = false;
+            setInstallProgress(0);
+
+            const updateProgress = (timestamp) => {
+                if (!installProgressActive) return;
+                const elapsed = Math.max(0, timestamp - installProgressStartedAt);
+                const progress = Math.min(0.94, (elapsed / INSTALL_PROGRESS_MIN_MS) * 0.94);
+                setInstallProgress(progress);
+
+                if (elapsed >= INSTALL_PROGRESS_MIN_MS) {
+                    installButtonLabel.textContent = 'Finishing…';
+                    installFeedback.textContent = appInstallConfirmed
+                        ? 'Finishing the installation…'
+                        : 'Waiting for your browser to confirm installation…';
+                    if (appInstallConfirmed) {
+                        finishInstallProgress();
+                        return;
+                    }
+                }
+
+                installProgressFrame = window.requestAnimationFrame(updateProgress);
+            };
+
+            installProgressFrame = window.requestAnimationFrame(updateProgress);
+            installConfirmationTimer = window.setTimeout(() => {
+                if (!installProgressActive || appInstallConfirmed) return;
+                window.cancelAnimationFrame(installProgressFrame);
+                installProgressActive = false;
+                installAppCard.classList.remove('is-installing');
+                installAppButton.removeAttribute('aria-busy');
+                installFeedback.textContent =
+                    'Your browser has not confirmed the installation yet. Check your home screen before trying again.';
+                installFeedback.hidden = false;
+                setInstallProgress(0);
+                updateInstallButtonState();
+            }, INSTALL_CONFIRMATION_TIMEOUT_MS);
+        }
+
         function dismissPwaLaunchSplash() {
-            if (!isStandalonePwa || pwaLaunchSplash.classList.contains('is-dismissed')) return;
-            pwaLaunchSplash.classList.add('is-dismissing');
-            window.setTimeout(() => pwaLaunchSplash.classList.add('is-dismissed'), 280);
+            if (!isStandalonePwa || pwaLaunchDismissRequested) return;
+            pwaLaunchDismissRequested = true;
+            const startedAt = Number(window.__sarkiPwaLaunchStartedAt);
+            const elapsed = Number.isFinite(startedAt) ? performance.now() - startedAt : 0;
+            const remaining = Math.max(0, 3000 - elapsed);
+            window.setTimeout(() => {
+                pwaLaunchSplash.classList.add('is-dismissing');
+                window.setTimeout(() => pwaLaunchSplash.classList.add('is-dismissed'), 280);
+            }, remaining);
         }
 
         function showInstallHelp() {
@@ -3040,12 +3256,17 @@ input::placeholder, select::placeholder {
         }
 
         function updateInstallButtonState() {
+            if (installPromptActive || installProgressActive) return;
             if (isSarkiInstalled()) {
-                installButtonLabel.textContent = 'SarkiData is installed';
+                installAppCard.classList.add('is-installed');
+                setInstallProgress(1);
+                installButtonLabel.textContent = 'Installed';
                 installAppButton.disabled = true;
                 return;
             }
-            installButtonLabel.textContent = 'Download SarkiData';
+            installAppCard.classList.remove('is-installed');
+            setInstallProgress(0);
+            installButtonLabel.textContent = 'Install';
             installAppButton.disabled = false;
         }
 
@@ -3064,22 +3285,27 @@ input::placeholder, select::placeholder {
 
             const installPrompt = deferredInstallPrompt;
             deferredInstallPrompt = null;
+            installPromptActive = true;
             installAppButton.disabled = true;
+            installAppButton.setAttribute('aria-busy', 'true');
             try {
                 await installPrompt.prompt();
                 const choice = await installPrompt.userChoice;
                 if (choice?.outcome === 'accepted') {
-                    appInstallAccepted = true;
-                    installFeedback.textContent = 'SarkiData is being added to your home screen.';
-                    installFeedback.hidden = false;
+                    startInstallProgress();
                 } else {
-                    installFeedback.textContent = 'No problem. You can install SarkiData any time from your browser menu.';
+                    installFeedback.textContent = 'Installation cancelled. You can try again any time.';
                     installFeedback.hidden = false;
                 }
             } catch {
                 showInstallHelp();
             } finally {
-                updateInstallButtonState();
+                installPromptActive = false;
+                if (!installProgressActive) {
+                    installAppButton.removeAttribute('aria-busy');
+                    if (appInstallConfirmed) finishInstallProgress();
+                    else updateInstallButtonState();
+                }
             }
         }
 
@@ -3090,11 +3316,15 @@ input::placeholder, select::placeholder {
         });
 
         window.addEventListener('appinstalled', () => {
-            appInstallAccepted = true;
+            appInstallConfirmed = true;
             deferredInstallPrompt = null;
-            installFeedback.textContent = 'SarkiData is ready on your home screen.';
-            installFeedback.hidden = false;
-            updateInstallButtonState();
+            if (installProgressActive) {
+                if (performance.now() - installProgressStartedAt >= INSTALL_PROGRESS_MIN_MS) {
+                    finishInstallProgress();
+                }
+                return;
+            }
+            if (!installPromptActive) finishInstallProgress();
         });
 
         updateInstallButtonState();
@@ -3120,14 +3350,18 @@ input::placeholder, select::placeholder {
             return dataPlans.filter((plan) => plan.network === 'airtel');
         }
 
-        function showLoginPage({ historyMode = 'push' } = {}) {
-            if (currentUser) return showWalletPage({ historyMode });
+        function showLoginPage({ historyMode = 'push', force = false, focus = true } = {}) {
+            if (currentUser && !force) return showWalletPage({ historyMode });
             document.getElementById('login-error').textContent = '';
-            const requireLogin = isLoginRequiredInBrowser();
+            const requireLogin = isLoginRequiredInBrowser() || isStandalonePwa;
             document.querySelectorAll('[data-auth-home]').forEach((button) => {
                 button.hidden = requireLogin;
             });
-            displayPage(loginPage, document.getElementById('login-phone'), { historyMode });
+            displayPage(
+                loginPage,
+                focus ? document.getElementById('login-phone') : null,
+                { historyMode }
+            );
         }
 
         function showSignupPage({ historyMode = 'push', handoff = false } = {}) {
@@ -3246,6 +3480,9 @@ input::placeholder, select::placeholder {
         }
 
         function showLandingPage({ focus = true, historyMode = 'push' } = {}) {
+            if (isStandalonePwa) {
+                return showLoginPage({ historyMode, force: true, focus });
+            }
             if (currentUser) return showWalletPage({ focus: false, historyMode });
             if (isLoginRequiredInBrowser()) return showLoginPage({ historyMode });
             updateLandingActions();
@@ -3956,20 +4193,24 @@ input::placeholder, select::placeholder {
                     markAuthenticatedInBrowser();
                     clearLoginRequiredInBrowser();
                     beginSessionTracking();
-                    showWalletPage({ focus: false });
+                    if (isStandalonePwa) {
+                        showLoginPage({ force: true, focus: false });
+                    } else {
+                        showWalletPage({ focus: false });
+                    }
                 } else if (result.sessionExpired) {
                     requireLoginInBrowser();
-                    showLoginPage();
+                    showLoginPage({ focus: false });
                     document.getElementById('login-error').textContent =
                         'Your session ended. Please log in again.';
-                } else if (isLoginRequiredInBrowser()) {
-                    showLoginPage();
+                } else if (isLoginRequiredInBrowser() || isStandalonePwa) {
+                    showLoginPage({ force: isStandalonePwa, focus: false });
                 } else {
                     showLandingPage({ focus: false });
                 }
             } catch {
-                if (isLoginRequiredInBrowser()) {
-                    showLoginPage();
+                if (isLoginRequiredInBrowser() || isStandalonePwa) {
+                    showLoginPage({ force: isStandalonePwa, focus: false });
                     document.getElementById('login-error').textContent =
                         'Account services are temporarily unavailable. Please try again shortly.';
                 } else {
