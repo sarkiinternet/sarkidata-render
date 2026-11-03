@@ -9,7 +9,6 @@
     "build": "mkdir -p dist/public && cp index.html manifest.webmanifest service-worker.js pwa-icon-192.png pwa-icon-512.png pwa-screenshot-mobile.png sarki-logo.jpg dist/public/"
   },
   "dependencies": {
-    "@simplewebauthn/server": "^14.0.3",
     "pg": "^8.23.1"
   }
 }

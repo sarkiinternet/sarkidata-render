@@ -11,14 +11,6 @@ import {
     listRecentDataOrders,
     purchaseDataBundle,
 } from "./data-sales.mjs";
-import {
-    createPasskeyAuthenticationOptions,
-    createPasskeyRegistrationOptions,
-    getPasskeyStatus,
-    PasskeyVerificationError,
-    verifyPasskeyAuthentication,
-    verifyPasskeyRegistration,
-} from "./webauthn.mjs";
 const scrypt = promisify(scryptCallback);
 const PORT = Number(process.env.PORT || 3000);
 const HOST = "0.0.0.0";
@@ -250,23 +242,6 @@ async function readJsonBody(request) {
 function requireSameOrigin(request) {
     if (!isSameOriginRequest(request)) {
         throw new HttpError(403, "This request could not be verified. Refresh the page and try again.");
-    }
-}
-
-function webAuthnRequestContext(request) {
-    requireSameOrigin(request);
-    const originHeader = getFirstHeaderValue(request.headers.origin);
-    try {
-        const origin = new URL(originHeader);
-        if (origin.protocol !== "https:" && origin.hostname !== "localhost" && origin.hostname !== "127.0.0.1") {
-            throw new Error("WebAuthn requires a secure origin.");
-        }
-        return {
-            expectedOrigin: origin.origin,
-            expectedRPID: origin.hostname,
-        };
-    } catch {
-        throw new HttpError(400, "Passkey sign-in requires a secure SarkiData connection.");
     }
 }
 
@@ -719,92 +694,6 @@ async function requireAccount(request) {
     return account;
 }
 
-async function passkeyStatus(request, response) {
-    enforceIpRateLimit(request);
-    requireSameOrigin(request);
-    await readJsonBody(request);
-    const account = await requireAccount(request);
-    return sendJson(response, 200, await getPasskeyStatus(getPool(), account.id));
-}
-
-async function beginPasskeyRegistration(request, response) {
-    enforceIpRateLimit(request);
-    const { expectedRPID } = webAuthnRequestContext(request);
-    await readJsonBody(request);
-    const account = await requireAccount(request);
-    const result = await createPasskeyRegistrationOptions(getPool(), account, expectedRPID);
-    return sendJson(response, 200, result);
-}
-
-async function completePasskeyRegistration(request, response) {
-    enforceIpRateLimit(request);
-    const { expectedOrigin, expectedRPID } = webAuthnRequestContext(request);
-    const body = await readJsonBody(request);
-    const account = await requireAccount(request);
-    try {
-        await verifyPasskeyRegistration(getPool(), {
-            userId: account.id,
-            challengeId: body.challengeId,
-            credential: body.credential,
-            expectedOrigin,
-            expectedRPID,
-        });
-    } catch (error) {
-        if (error instanceof PasskeyVerificationError) {
-            throw new HttpError(400, error.message, undefined, "PASSKEY_SETUP_FAILED");
-        }
-        if (error.code === "ER_DUP_ENTRY") {
-            throw new HttpError(409, "This device is already registered for SarkiData.");
-        }
-        throw error;
-    }
-    return sendJson(response, 200, { registered: true });
-}
-
-async function beginPasskeyAuthentication(request, response) {
-    enforceIpRateLimit(request);
-    const { expectedRPID } = webAuthnRequestContext(request);
-    await readJsonBody(request);
-    const result = await createPasskeyAuthenticationOptions(getPool(), expectedRPID);
-    return sendJson(response, 200, result);
-}
-
-async function completePasskeyAuthentication(request, response) {
-    enforceIpRateLimit(request);
-    const { expectedOrigin, expectedRPID } = webAuthnRequestContext(request);
-    const body = await readJsonBody(request);
-    let account;
-    try {
-        account = await verifyPasskeyAuthentication(getPool(), {
-            challengeId: body.challengeId,
-            credential: body.credential,
-            expectedOrigin,
-            expectedRPID,
-        });
-    } catch (error) {
-        if (error instanceof PasskeyVerificationError) {
-            throw new HttpError(401, error.message, undefined, "PASSKEY_SIGN_IN_FAILED");
-        }
-        throw error;
-    }
-
-    const token = randomBytes(32).toString("base64url");
-    const tokenHash = hashSessionToken(token);
-    await getPool().execute(
-        `INSERT INTO sarki_sessions (token_hash, user_id, expires_at)
-         VALUES (?, ?, ${SESSION_EXPIRATION_EXPRESSION})`,
-        [tokenHash, account.id],
-    );
-    issueSessionCookie(request, response, token);
-    return sendJson(response, 200, {
-        user: {
-            phone: account.phone_e164,
-            balanceKobo: String(account.balance_kobo),
-            virtualAccounts: await listVirtualAccounts(account.id),
-        },
-    });
-}
-
 async function refreshSession(request, response) {
     requireSameOrigin(request);
     await requireAccount(request);
@@ -861,26 +750,6 @@ async function handleApi(request, response, pathname) {
 
     if (pathname === "/api/auth/activity" && request.method === "POST") {
         return refreshSession(request, response);
-    }
-
-    if (pathname === "/api/auth/passkeys/status" && request.method === "POST") {
-        return passkeyStatus(request, response);
-    }
-
-    if (pathname === "/api/auth/passkeys/registration/options" && request.method === "POST") {
-        return beginPasskeyRegistration(request, response);
-    }
-
-    if (pathname === "/api/auth/passkeys/registration/verify" && request.method === "POST") {
-        return completePasskeyRegistration(request, response);
-    }
-
-    if (pathname === "/api/auth/passkeys/authentication/options" && request.method === "POST") {
-        return beginPasskeyAuthentication(request, response);
-    }
-
-    if (pathname === "/api/auth/passkeys/authentication/verify" && request.method === "POST") {
-        return completePasskeyAuthentication(request, response);
     }
 
     if (pathname === "/api/auth/signup" && request.method === "POST") {
