@@ -1,10 +1,11 @@
-const CACHE_NAME = "sarki-app-shell-v1";
+const CACHE_NAME = "sarki-app-shell-v2";
 const APP_SHELL = [
     "/",
     "/manifest.webmanifest",
     "/sarki-logo.jpg",
     "/pwa-icon-192.png",
     "/pwa-icon-512.png",
+    "/pwa-screenshot-mobile.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -64,6 +65,7 @@ self.addEventListener("fetch", (event) => {
         || requestUrl.pathname === "/sarki-logo.jpg"
         || requestUrl.pathname === "/pwa-icon-192.png"
         || requestUrl.pathname === "/pwa-icon-512.png"
+        || requestUrl.pathname === "/pwa-screenshot-mobile.png"
     ) {
         event.respondWith(
             caches.match(request)

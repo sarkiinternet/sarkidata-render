@@ -1,13 +1,22 @@
 {
   "id": "/",
-  "name": "SARKI Data House",
-  "short_name": "SARKI",
-  "description": "Find a data bundle that fits your day and stay connected with SARKI.",
+  "name": "SarkiData",
+  "short_name": "SarkiData",
+  "description": "Buy mobile data bundles and manage your SARKI wallet in one simple app.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f7faf4",
-  "theme_color": "#183b2b",
+  "background_color": "#f1f7e7",
+  "theme_color": "#f1f7e7",
+  "screenshots": [
+    {
+      "src": "/pwa-screenshot-mobile.png",
+      "sizes": "402x874",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "SarkiData home and data bundles"
+    }
+  ],
   "icons": [
     {
       "src": "/pwa-icon-192.png",
