@@ -53,7 +53,7 @@ const pwaStaticAssets = new Map([
     ["/pwa-screenshot-mobile.png", {
         path: resolve(appDirectory, "pwa-screenshot-mobile.png"),
         contentType: "image/png",
-        cacheControl: "public, max-age=3600",
+        cacheControl: "public, max-age=300",
     }],
 ]);
 const authRateLimits = new Map();
