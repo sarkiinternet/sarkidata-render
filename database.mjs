@@ -9,7 +9,9 @@ const postgresPool = connectionString
     ? new Pool({
         connectionString,
         max: 10,
-        idleTimeoutMillis: 30_000,
+        min: 0,
+        idleTimeoutMillis: 5_000,
+        allowExitOnIdle: true,
     })
     : null;
 

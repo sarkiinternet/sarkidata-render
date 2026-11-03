@@ -8,3 +8,9 @@ When changing Sarki's database implementation, preserve the existing API routes,
 **Why:** the user has repeatedly emphasized that the APIs already work and database changes should not alter them.
 
 **How to apply:** isolate SQL dialect and connection changes behind the database layer; do not refactor API handlers or purchase logic as part of a database migration.
+
+For Replit Autoscale with the built-in PostgreSQL database, allow the pool to reach zero idle connections, release checked-out clients before provider/network calls, and close the pool during graceful shutdown.
+
+**Why:** the user requires the server to scale down to zero when traffic stops to avoid idle billing.
+
+**How to apply:** keep pool idle settings short and do not hold a database client across external API work; preserve existing API contracts and purchase behavior.

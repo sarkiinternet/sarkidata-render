@@ -572,20 +572,6 @@ async function signup(request, response) {
             [tokenHash, userId],
         );
         await connection.commit();
-
-        // Create permanent virtual accounts (best-effort)
-        const virtualAccounts = await createVirtualAccounts(userId, phone, name, email);
-
-        issueSessionCookie(request, response, token);
-        sendJson(response, 201, {
-            user: {
-                phone,
-                name,
-                email,
-                balanceKobo: "0",
-                virtualAccounts,
-            },
-        });
     } catch (error) {
         await connection.rollback().catch(() => {});
         if (error.code === "ER_DUP_ENTRY") {
@@ -595,6 +581,20 @@ async function signup(request, response) {
     } finally {
         connection.release();
     }
+
+    // Create permanent virtual accounts (best-effort) after returning the DB connection.
+    const virtualAccounts = await createVirtualAccounts(userId, phone, name, email);
+
+    issueSessionCookie(request, response, token);
+    sendJson(response, 201, {
+        user: {
+            phone,
+            name,
+            email,
+            balanceKobo: "0",
+            virtualAccounts,
+        },
+    });
 }
 
 async function login(request, response) {
