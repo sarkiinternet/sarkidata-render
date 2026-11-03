@@ -445,50 +445,118 @@ input::placeholder, select::placeholder {
 
         .install-button {
             position: relative;
-            display: inline-flex;
+            isolation: isolate;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 46px minmax(0, 1fr) 34px;
             align-items: center;
-            justify-content: center;
             gap: 13px;
-            min-height: 62px;
-            padding: 0 25px;
-            border: 1px solid rgba(24, 59, 43, 0.08);
-            border-radius: 20px;
-            background: linear-gradient(115deg, #c5ff83 0%, #a9eb5d 100%);
-            color: #183b2b;
+            width: min(100%, 370px);
+            min-height: 76px;
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 23px;
+            background: linear-gradient(125deg, #123b2b 0%, #1c5037 62%, #2a6746 100%);
+            color: #fff;
             font: inherit;
-            font-size: 15px;
-            font-weight: 800;
-            letter-spacing: -0.01em;
+            text-align: left;
             cursor: pointer;
-            box-shadow: 0 14px 30px rgba(116, 170, 62, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+            box-shadow: 0 17px 36px rgba(24, 59, 43, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
             transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
         }
 
+        .install-button::before {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background:
+                radial-gradient(circle at 100% 0%, rgba(194, 255, 127, 0.2), transparent 44%),
+                linear-gradient(120deg, rgba(255, 255, 255, 0.08), transparent 46%);
+            content: "";
+        }
+
         .install-button:hover:not(:disabled) {
-            transform: translateY(-3px);
-            filter: saturate(1.08) brightness(1.02);
-            box-shadow: 0 18px 34px rgba(116, 170, 62, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            transform: translateY(-3px) scale(1.01);
+            filter: saturate(1.1) brightness(1.06);
+            box-shadow: 0 22px 42px rgba(24, 59, 43, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
         }
 
         .install-button:focus-visible {
-            outline: 3px solid #183b2b;
+            outline: 3px solid #a9eb5d;
             outline-offset: 4px;
         }
 
         .install-button:disabled {
             cursor: default;
-            opacity: 0.82;
+            opacity: 0.78;
         }
 
         .install-button-icon {
-            display: block;
-            width: 38px;
-            height: 38px;
-            padding: 9px;
+            display: grid;
+            width: 46px;
+            height: 46px;
+            place-items: center;
             border-radius: 50%;
-            background: rgba(24, 59, 43, 0.1);
+            background: linear-gradient(145deg, #d1ff8d, #a3e64c);
             color: #183b2b;
-            flex: 0 0 auto;
+            box-shadow: 0 5px 15px rgba(182, 243, 106, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+        }
+
+        .install-button-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .install-button-icon .installed-mark {
+            display: none;
+        }
+
+        .install-button-icon.is-installed .download-mark {
+            display: none;
+        }
+
+        .install-button-icon.is-installed .installed-mark {
+            display: block;
+        }
+
+        .install-button-copy {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .install-button-kicker {
+            color: #d1ff8d;
+            font-size: 9px;
+            font-weight: 850;
+            letter-spacing: 0.17em;
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .install-button-label {
+            overflow: hidden;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 850;
+            letter-spacing: 0.025em;
+            line-height: 1.15;
+            text-overflow: ellipsis;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .install-button-arrow {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            color: #e1ffc1;
+            font-size: 19px;
+            font-weight: 650;
         }
 
         .install-feedback {
@@ -501,6 +569,189 @@ input::placeholder, select::placeholder {
             color: #425047;
             font-size: 13px;
             line-height: 1.55;
+        }
+
+        .passkey-login-button {
+            display: flex;
+            width: 100%;
+            min-height: 58px;
+            align-items: center;
+            justify-content: center;
+            gap: 11px;
+            margin: 0 0 14px;
+            padding: 12px 16px;
+            border: 1px solid rgba(24, 59, 43, 0.14);
+            border-radius: 17px;
+            background: linear-gradient(135deg, #f3f9e9, #fff);
+            color: var(--green-dark);
+            font: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(24, 59, 43, 0.07), inset 0 1px 0 #fff;
+            transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+        }
+
+        .passkey-login-button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            border-color: rgba(24, 59, 43, 0.28);
+            box-shadow: 0 12px 24px rgba(24, 59, 43, 0.11), inset 0 1px 0 #fff;
+        }
+
+        .passkey-login-button:focus-visible,
+        .passkey-setup-button:focus-visible,
+        .passkey-dismiss-button:focus-visible {
+            outline: 3px solid #a9eb5d;
+            outline-offset: 3px;
+        }
+
+        .passkey-login-icon {
+            width: 21px;
+            height: 21px;
+            color: #427441;
+            flex: 0 0 auto;
+        }
+
+        .passkey-login-status {
+            margin: 0 0 14px;
+            color: #536258;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .passkey-device-note {
+            margin: 10px 0 0;
+            color: #778178;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+            color: #798279;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            height: 1px;
+            flex: 1;
+            background: rgba(24, 59, 43, 0.12);
+            content: "";
+        }
+
+        .passkey-setup-dialog {
+            width: min(calc(100% - 28px), 460px);
+            max-height: min(92vh, 720px);
+            margin: auto;
+            padding: 28px;
+            overflow: auto;
+            border: 1px solid rgba(24, 59, 43, 0.1);
+            border-radius: 28px;
+            background: linear-gradient(155deg, #fff 0%, #f5f9ee 100%);
+            color: var(--ink);
+            box-shadow: 0 28px 80px rgba(13, 34, 24, 0.25);
+        }
+
+        .passkey-setup-dialog::backdrop {
+            background: rgba(14, 34, 24, 0.48);
+            backdrop-filter: blur(6px);
+        }
+
+        .passkey-dialog-icon {
+            display: grid;
+            width: 58px;
+            height: 58px;
+            margin-bottom: 20px;
+            place-items: center;
+            border: 1px solid rgba(24, 59, 43, 0.08);
+            border-radius: 19px;
+            background: linear-gradient(145deg, #d1ff8d, #a3e64c);
+            color: #183b2b;
+            box-shadow: 0 10px 22px rgba(116, 170, 62, 0.2);
+        }
+
+        .passkey-dialog-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .passkey-dialog-kicker {
+            margin: 0 0 8px;
+            color: #5f874d;
+            font-size: 11px;
+            font-weight: 850;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .passkey-dialog-title {
+            margin: 0 0 10px;
+            color: var(--ink);
+            font-size: 25px;
+            font-weight: 850;
+            letter-spacing: -0.035em;
+            line-height: 1.12;
+        }
+
+        .passkey-dialog-copy {
+            margin: 0;
+            color: #59645c;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .passkey-dialog-note {
+            margin: 14px 0 0;
+            color: #778178;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .passkey-setup-status {
+            min-height: 20px;
+            margin: 14px 0 0;
+            color: #42663d;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .passkey-dialog-actions {
+            display: grid;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .passkey-setup-button,
+        .passkey-dismiss-button {
+            min-height: 52px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 15px;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .passkey-setup-button {
+            background: linear-gradient(120deg, #c5ff83, #a9eb5d);
+            color: #183b2b;
+            box-shadow: 0 10px 22px rgba(116, 170, 62, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .passkey-setup-button:disabled {
+            cursor: wait;
+            opacity: 0.68;
+        }
+
+        .passkey-dismiss-button {
+            background: transparent;
+            color: #58645b;
         }
 
         .login-button:hover,
@@ -2496,10 +2747,19 @@ input::placeholder, select::placeholder {
                 <p class="hero-description">Stay online for the things that matter. Find a data bundle that fits your day and get connected in a few simple steps.</p>
                 <div class="hero-actions">
                     <button id="install-app-button" class="install-button" type="button" aria-describedby="install-feedback">
-                        <span id="install-button-label">Download SarkiData</span>
-                        <svg class="install-button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M12 3.75v10.5m0 0 4-4m-4 4-4-4M5.75 16.5v2A1.75 1.75 0 0 0 7.5 20.25h9a1.75 1.75 0 0 0 1.75-1.75v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
+                        <span id="install-button-icon" class="install-button-icon" aria-hidden="true">
+                            <svg class="download-mark" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 3.75v10.5m0 0 4-4m-4 4-4-4M5.75 16.5v2A1.75 1.75 0 0 0 7.5 20.25h9a1.75 1.75 0 0 0 1.75-1.75v-2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <svg class="installed-mark" viewBox="0 0 24 24" fill="none">
+                                <path d="m5.5 12.5 4.25 4.25L18.5 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="install-button-copy">
+                            <span class="install-button-kicker">Install in one tap</span>
+                            <span id="install-button-label" class="install-button-label">One-click download</span>
+                        </span>
+                        <span id="install-button-arrow" class="install-button-arrow" aria-hidden="true">→</span>
                     </button>
                     <span class="hero-note">Add SarkiData to your home screen for one-tap access.</span>
                 </div>
@@ -2623,7 +2883,17 @@ input::placeholder, select::placeholder {
             <section class="auth-panel">
                 <p class="screen-kicker">Your account</p>
                 <h1 class="screen-title">Log in</h1>
-                <p class="screen-description">Enter your phone number and password to continue.</p>
+                <p class="screen-description">Use your device passkey or sign in with your phone number and password.</p>
+
+                <button id="login-passkey-button" class="passkey-login-button" type="button" hidden>
+                    <svg class="passkey-login-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 3.25a5.25 5.25 0 0 0-5.25 5.25v2.25a2.75 2.75 0 0 0-2 2.64V18a2.75 2.75 0 0 0 2.75 2.75h9A2.75 2.75 0 0 0 19.25 18v-4.61a2.75 2.75 0 0 0-2-2.64V8.5A5.25 5.25 0 0 0 12 3.25Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M9.5 10.75v-2.4a2.5 2.5 0 1 1 5 0v2.4M12 14v2.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                    <span>Use fingerprint or device unlock</span>
+                </button>
+                <p id="passkey-login-status" class="passkey-login-status" role="status" aria-live="polite" hidden></p>
+                <p id="login-auth-divider" class="auth-divider" hidden>or use your password</p>
 
                 <form id="login-form" class="auth-form">
                     <label for="login-phone">Phone number</label>
@@ -2636,6 +2906,7 @@ input::placeholder, select::placeholder {
                     <button class="auth-submit" type="submit">Log in</button>
                 </form>
 
+                <p id="passkey-device-note" class="passkey-device-note" hidden>Your device may ask for a fingerprint, face, or screen lock.</p>
                 <p class="auth-switch">Don’t have an account? <button id="open-signup" type="button">Sign up</button></p>
             </section>
         </div>
@@ -2845,6 +3116,24 @@ input::placeholder, select::placeholder {
         Press back again to exit
     </div>
 
+    <dialog id="passkey-setup-dialog" class="passkey-setup-dialog" aria-labelledby="passkey-dialog-title">
+        <div class="passkey-dialog-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3.25a5.25 5.25 0 0 0-5.25 5.25v2.25a2.75 2.75 0 0 0-2 2.64V18a2.75 2.75 0 0 0 2.75 2.75h9A2.75 2.75 0 0 0 19.25 18v-4.61a2.75 2.75 0 0 0-2-2.64V8.5A5.25 5.25 0 0 0 12 3.25Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M9.5 10.75v-2.4a2.5 2.5 0 1 1 5 0v2.4M12 14v2.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <p class="passkey-dialog-kicker">Secure sign-in</p>
+        <h2 id="passkey-dialog-title" class="passkey-dialog-title">Use your fingerprint next time</h2>
+        <p id="passkey-dialog-copy" class="passkey-dialog-copy">Set up a passkey on this device to sign back in after your five-minute session expires. Your biometric data stays on your device.</p>
+        <p class="passkey-dialog-note">Depending on your device, you can use a fingerprint, face, or screen lock.</p>
+        <p id="passkey-setup-status" class="passkey-setup-status" role="status" aria-live="polite"></p>
+        <div class="passkey-dialog-actions">
+            <button id="passkey-setup-confirm" class="passkey-setup-button" type="button">Set up fingerprint sign-in</button>
+            <button id="passkey-setup-dismiss" class="passkey-dismiss-button" type="button">Not now</button>
+        </div>
+    </dialog>
+
     <script>
         const landingPage = document.getElementById('landing-page');
         const loginPage = document.getElementById('login-page');
@@ -2857,7 +3146,20 @@ input::placeholder, select::placeholder {
         const landingLoginButton = document.getElementById('login-button');
         const installAppButton = document.getElementById('install-app-button');
         const installButtonLabel = document.getElementById('install-button-label');
+        const installButtonIcon = document.getElementById('install-button-icon');
+        const installButtonKicker = document.querySelector('.install-button-kicker');
+        const installButtonArrow = document.getElementById('install-button-arrow');
         const installFeedback = document.getElementById('install-feedback');
+        const loginPasskeyButton = document.getElementById('login-passkey-button');
+        const loginPasskeyStatus = document.getElementById('passkey-login-status');
+        const loginAuthDivider = document.getElementById('login-auth-divider');
+        const passkeyDeviceNote = document.getElementById('passkey-device-note');
+        const passkeySetupDialog = document.getElementById('passkey-setup-dialog');
+        const passkeySetupTitle = document.getElementById('passkey-dialog-title');
+        const passkeySetupCopy = document.getElementById('passkey-dialog-copy');
+        const passkeySetupStatus = document.getElementById('passkey-setup-status');
+        const passkeySetupConfirm = document.getElementById('passkey-setup-confirm');
+        const passkeySetupDismiss = document.getElementById('passkey-setup-dismiss');
         const pwaLaunchSplash = document.getElementById('pwa-launch-splash');
         const isStandalonePwa = document.documentElement.classList.contains('pwa-standalone');
         const bundleCardsContainer = document.getElementById('bundle-cards-container');
@@ -2892,6 +3194,9 @@ input::placeholder, select::placeholder {
         const SESSION_REFRESH_INTERVAL_MS = 10 * 1000;
         const LOGIN_REQUIRED_STORAGE_KEY = 'sarki:login-required';
         const HAS_AUTHENTICATED_STORAGE_KEY = 'sarki:has-authenticated';
+        const HAS_PASSKEY_STORAGE_KEY = 'sarki:passkey-registered';
+        const PASSKEY_SETUP_SNOOZE_STORAGE_KEY = 'sarki:passkey-setup-snooze-until';
+        const PASSKEY_SETUP_SNOOZE_MS = 24 * 60 * 60 * 1000;
         const BACK_EXIT_CONFIRMATION_MS = 2200;
         const NETWORK_LABELS = Object.freeze({
             mtn: 'MTN',
@@ -2919,6 +3224,9 @@ input::placeholder, select::placeholder {
         let exitingAfterConfirmedBack = false;
         let deferredInstallPrompt = null;
         let appInstallAccepted = false;
+        let pendingPasskeyRegistration = null;
+        let passkeySignInInProgress = false;
+        let platformPasskeySupportPromise = null;
 
         function displayPage(page, focusTarget, { historyMode = 'push' } = {}) {
             if (historyMode === 'push') {
@@ -2962,6 +3270,7 @@ input::placeholder, select::placeholder {
         }
 
         function isLoginRequiredInBrowser() {
+            if (isStandalonePwa) return true;
             try {
                 return window.localStorage.getItem(LOGIN_REQUIRED_STORAGE_KEY) === '1';
             } catch {
@@ -3039,13 +3348,318 @@ input::placeholder, select::placeholder {
             installFeedback.hidden = false;
         }
 
+        function hasPasskeyOnThisDevice() {
+            try {
+                return window.localStorage.getItem(HAS_PASSKEY_STORAGE_KEY) === '1';
+            } catch {
+                return false;
+            }
+        }
+
+        function rememberPasskeyOnThisDevice() {
+            try {
+                window.localStorage.setItem(HAS_PASSKEY_STORAGE_KEY, '1');
+                window.localStorage.removeItem(PASSKEY_SETUP_SNOOZE_STORAGE_KEY);
+            } catch {
+                // Passkey verification remains available even if local storage is blocked.
+            }
+        }
+
+        function passkeySetupIsSnoozed() {
+            try {
+                const until = Number(window.localStorage.getItem(PASSKEY_SETUP_SNOOZE_STORAGE_KEY));
+                if (Number.isFinite(until) && until > Date.now()) return true;
+                window.localStorage.removeItem(PASSKEY_SETUP_SNOOZE_STORAGE_KEY);
+            } catch {
+                // Continue without persisting the reminder preference.
+            }
+            return false;
+        }
+
+        function snoozePasskeySetup() {
+            try {
+                window.localStorage.setItem(
+                    PASSKEY_SETUP_SNOOZE_STORAGE_KEY,
+                    String(Date.now() + PASSKEY_SETUP_SNOOZE_MS),
+                );
+            } catch {
+                // The setup prompt can still be dismissed for this page view.
+            }
+        }
+
+        function platformPasskeysAvailable() {
+            if (!platformPasskeySupportPromise) {
+                platformPasskeySupportPromise = (async () => {
+                    if (
+                        !window.isSecureContext
+                        || !window.PublicKeyCredential
+                        || !navigator.credentials
+                        || typeof navigator.credentials.create !== 'function'
+                        || typeof navigator.credentials.get !== 'function'
+                    ) {
+                        return false;
+                    }
+                    if (typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable !== 'function') {
+                        return true;
+                    }
+                    try {
+                        return await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+                    } catch {
+                        return false;
+                    }
+                })();
+            }
+            return platformPasskeySupportPromise;
+        }
+
+        function base64UrlToBytes(value) {
+            if (typeof value !== 'string') throw new Error('The device returned invalid passkey data.');
+            const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
+            const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+            const binary = window.atob(padded);
+            return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+        }
+
+        function bytesToBase64Url(value) {
+            const bytes = value instanceof ArrayBuffer
+                ? new Uint8Array(value)
+                : new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+            let binary = '';
+            for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+                binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+            }
+            return window.btoa(binary)
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_')
+                .replace(/=+$/g, '');
+        }
+
+        function publicKeyCreationOptionsFromJSON(options) {
+            return {
+                ...options,
+                challenge: base64UrlToBytes(options.challenge),
+                user: { ...options.user, id: base64UrlToBytes(options.user.id) },
+                excludeCredentials: (options.excludeCredentials || []).map((credential) => ({
+                    ...credential,
+                    id: base64UrlToBytes(credential.id),
+                })),
+            };
+        }
+
+        function publicKeyRequestOptionsFromJSON(options) {
+            return {
+                ...options,
+                challenge: base64UrlToBytes(options.challenge),
+                allowCredentials: (options.allowCredentials || []).map((credential) => ({
+                    ...credential,
+                    id: base64UrlToBytes(credential.id),
+                })),
+            };
+        }
+
+        function passkeyCredentialToJSON(credential) {
+            const response = credential.response;
+            const responseJSON = {
+                clientDataJSON: bytesToBase64Url(response.clientDataJSON),
+            };
+            if (response.attestationObject) {
+                responseJSON.attestationObject = bytesToBase64Url(response.attestationObject);
+            }
+            if (response.authenticatorData) {
+                responseJSON.authenticatorData = bytesToBase64Url(response.authenticatorData);
+            }
+            if (response.signature) {
+                responseJSON.signature = bytesToBase64Url(response.signature);
+            }
+            if (response.userHandle !== undefined) {
+                responseJSON.userHandle = response.userHandle
+                    ? bytesToBase64Url(response.userHandle)
+                    : null;
+            }
+            if (typeof response.getTransports === 'function') {
+                responseJSON.transports = response.getTransports();
+            }
+            if (typeof response.publicKeyAlgorithm === 'number') {
+                responseJSON.publicKeyAlgorithm = response.publicKeyAlgorithm;
+            }
+            return {
+                id: credential.id,
+                rawId: bytesToBase64Url(credential.rawId),
+                type: credential.type,
+                response: responseJSON,
+                authenticatorAttachment: credential.authenticatorAttachment,
+                clientExtensionResults: credential.getClientExtensionResults?.() || {},
+            };
+        }
+
+        async function updatePasskeyLoginAvailability() {
+            const available = await platformPasskeysAvailable();
+            loginPasskeyButton.hidden = !available;
+            loginAuthDivider.hidden = !available;
+            passkeyDeviceNote.hidden = !available;
+        }
+
+        async function maybeOfferPasskeySetup() {
+            if (!currentUser || !(await platformPasskeysAvailable()) || hasPasskeyOnThisDevice()) return;
+            if (passkeySetupIsSnoozed()) return;
+            try {
+                const status = await requestJson('/api/auth/passkeys/status', {
+                    method: 'POST',
+                    body: {},
+                });
+                if (status.hasPasskey) {
+                    rememberPasskeyOnThisDevice();
+                    return;
+                }
+                const registration = await requestJson('/api/auth/passkeys/registration/options', {
+                    method: 'POST',
+                    body: {},
+                });
+                if (!currentUser || !registration?.options || !registration?.challengeId) return;
+                pendingPasskeyRegistration = {
+                    ...registration,
+                    createdAt: Date.now(),
+                };
+                passkeySetupTitle.textContent = 'Use your fingerprint next time';
+                passkeySetupCopy.textContent =
+                    'Set up a passkey on this device to sign back in after your five-minute session expires. Your biometric data stays on your device.';
+                passkeySetupStatus.textContent = '';
+                passkeySetupConfirm.hidden = false;
+                passkeySetupConfirm.disabled = false;
+                passkeySetupConfirm.textContent = 'Set up fingerprint sign-in';
+                passkeySetupDismiss.textContent = 'Not now';
+                if (!passkeySetupDialog.open) passkeySetupDialog.showModal();
+            } catch {
+                // Password login remains available if passkey setup cannot be prepared.
+            }
+        }
+
+        async function registerPasskeyFromDialog() {
+            if (!currentUser) return;
+            passkeySetupConfirm.disabled = true;
+            passkeySetupStatus.textContent = 'Follow your device prompt to finish setup.';
+            try {
+                if (!pendingPasskeyRegistration || Date.now() - pendingPasskeyRegistration.createdAt > 4 * 60 * 1000) {
+                    pendingPasskeyRegistration = await requestJson('/api/auth/passkeys/registration/options', {
+                        method: 'POST',
+                        body: {},
+                    });
+                    pendingPasskeyRegistration.createdAt = Date.now();
+                }
+                const credential = await navigator.credentials.create({
+                    publicKey: publicKeyCreationOptionsFromJSON(pendingPasskeyRegistration.options),
+                });
+                if (!credential) throw new Error('Your device did not return a passkey.');
+                await requestJson('/api/auth/passkeys/registration/verify', {
+                    method: 'POST',
+                    body: {
+                        challengeId: pendingPasskeyRegistration.challengeId,
+                        credential: passkeyCredentialToJSON(credential),
+                    },
+                });
+                rememberPasskeyOnThisDevice();
+                pendingPasskeyRegistration = null;
+                passkeySetupTitle.textContent = 'Fingerprint sign-in is ready';
+                passkeySetupCopy.textContent =
+                    'Next time your session expires, SarkiData can ask your device to verify you with its passkey.';
+                passkeySetupStatus.textContent = 'Your biometric data stays on your device.';
+                passkeySetupConfirm.hidden = true;
+                passkeySetupDismiss.textContent = 'Done';
+            } catch (error) {
+                passkeySetupStatus.textContent = error.name === 'NotAllowedError'
+                    ? 'Setup was canceled. You can continue using your password and try again later.'
+                    : (error.message || 'Passkey setup could not be completed. You can still sign in with your password.');
+                if (error.name !== 'NotAllowedError' && currentUser) {
+                    try {
+                        pendingPasskeyRegistration = await requestJson('/api/auth/passkeys/registration/options', {
+                            method: 'POST',
+                            body: {},
+                        });
+                        pendingPasskeyRegistration.createdAt = Date.now();
+                    } catch {
+                        pendingPasskeyRegistration = null;
+                    }
+                }
+                passkeySetupConfirm.disabled = false;
+            }
+        }
+
+        async function signInWithPasskey({ automatic = false } = {}) {
+            if (passkeySignInInProgress || currentUser) return;
+            if (!(await platformPasskeysAvailable())) {
+                loginPasskeyStatus.hidden = false;
+                loginPasskeyStatus.textContent =
+                    'This device does not support passkey sign-in. Use your phone number and password instead.';
+                return;
+            }
+            passkeySignInInProgress = true;
+            loginPasskeyButton.disabled = true;
+            loginPasskeyStatus.hidden = false;
+            loginPasskeyStatus.textContent = 'Waiting for your device to verify you…';
+            try {
+                const challenge = await requestJson('/api/auth/passkeys/authentication/options', {
+                    method: 'POST',
+                    body: {},
+                });
+                const credential = await navigator.credentials.get({
+                    publicKey: publicKeyRequestOptionsFromJSON(challenge.options),
+                });
+                if (!credential) throw new Error('Your device did not return a passkey.');
+                const result = await requestJson('/api/auth/passkeys/authentication/verify', {
+                    method: 'POST',
+                    body: {
+                        challengeId: challenge.challengeId,
+                        credential: passkeyCredentialToJSON(credential),
+                    },
+                });
+                currentUser = result.user;
+                rememberPasskeyOnThisDevice();
+                markAuthenticatedInBrowser();
+                clearLoginRequiredInBrowser();
+                beginSessionTracking();
+                authConnectionStatus.hidden = true;
+                authConnectionStatus.textContent = '';
+                document.getElementById('login-error').textContent = '';
+                document.getElementById('wallet-error').textContent = '';
+                document.getElementById('login-form').reset();
+                loginPasskeyStatus.hidden = true;
+                loginPasskeyStatus.textContent = '';
+                updateLandingActions();
+                showWalletPage();
+            } catch (error) {
+                loginPasskeyStatus.textContent = error.name === 'NotAllowedError'
+                    ? (automatic
+                        ? 'Tap “Use fingerprint or device unlock” to try again, or use your phone and password.'
+                        : 'Passkey sign-in was canceled. Try again or use your phone and password.')
+                    : (error.message || 'Passkey sign-in is unavailable. Use your phone and password instead.');
+            } finally {
+                passkeySignInInProgress = false;
+                loginPasskeyButton.disabled = false;
+            }
+        }
+
+        function scheduleAutomaticPasskeySignIn() {
+            if (!hasPasskeyOnThisDevice()) return;
+            window.setTimeout(() => {
+                if (!currentUser && !loginPage.hidden) {
+                    void signInWithPasskey({ automatic: true });
+                }
+            }, 350);
+        }
+
         function updateInstallButtonState() {
             if (isSarkiInstalled()) {
                 installButtonLabel.textContent = 'SarkiData is installed';
+                installButtonKicker.textContent = 'App installed';
+                installButtonArrow.textContent = '✓';
+                installButtonIcon.classList.add('is-installed');
                 installAppButton.disabled = true;
                 return;
             }
-            installButtonLabel.textContent = 'Download SarkiData';
+            installButtonLabel.textContent = 'One-click download';
+            installButtonKicker.textContent = 'Install in one tap';
+            installButtonArrow.textContent = '→';
+            installButtonIcon.classList.remove('is-installed');
             installAppButton.disabled = false;
         }
 
@@ -3387,6 +4001,8 @@ input::placeholder, select::placeholder {
             if (!currentUser) return;
             requireLoginInBrowser();
             currentUser = null;
+            if (passkeySetupDialog.open) passkeySetupDialog.close();
+            pendingPasskeyRegistration = null;
             window.clearTimeout(sessionIdleTimer);
             sessionIdleTimer = null;
             lastUserActivityAt = 0;
@@ -3394,7 +4010,8 @@ input::placeholder, select::placeholder {
             updateLandingActions();
             showLoginPage();
             document.getElementById('login-error').textContent =
-                'Your session ended after 5 minutes of inactivity. Please log in again.';
+                'Your five-minute session ended. Verify with your device passkey or sign in with your phone and password.';
+            scheduleAutomaticPasskeySignIn();
         }
 
         async function refreshServerSession() {
@@ -3932,6 +4549,7 @@ input::placeholder, select::placeholder {
                 signupHandoffMessage.textContent = '';
                 updateLandingActions();
                 showWalletPage();
+                void maybeOfferPasskeySetup();
             } catch (error) {
                 const message = error.message || 'Unable to sign in right now. Please try again.';
                 if (endpoint === '/api/auth/login' && (error.code === 'NO_ACCOUNT' || message === 'NO_ACCOUNT')) {
@@ -3961,9 +4579,11 @@ input::placeholder, select::placeholder {
                     requireLoginInBrowser();
                     showLoginPage();
                     document.getElementById('login-error').textContent =
-                        'Your session ended. Please log in again.';
+                        'Your five-minute session ended. Verify with your device passkey or sign in with your phone and password.';
+                    scheduleAutomaticPasskeySignIn();
                 } else if (isLoginRequiredInBrowser()) {
                     showLoginPage();
+                    scheduleAutomaticPasskeySignIn();
                 } else {
                     showLandingPage({ focus: false });
                 }
@@ -3972,6 +4592,7 @@ input::placeholder, select::placeholder {
                     showLoginPage();
                     document.getElementById('login-error').textContent =
                         'Account services are temporarily unavailable. Please try again shortly.';
+                    scheduleAutomaticPasskeySignIn();
                 } else {
                     authConnectionStatus.textContent = 'Account services are temporarily unavailable. Please try again shortly.';
                     authConnectionStatus.hidden = false;
@@ -3985,6 +4606,17 @@ input::placeholder, select::placeholder {
         const openAccount = () => currentUser ? showWalletPage() : showLoginPage();
         landingLoginButton.addEventListener('click', openAccount);
         installAppButton.addEventListener('click', () => { void installSarki(); });
+        loginPasskeyButton.addEventListener('click', () => { void signInWithPasskey(); });
+        passkeySetupConfirm.addEventListener('click', () => { void registerPasskeyFromDialog(); });
+        passkeySetupDismiss.addEventListener('click', () => {
+            if (!hasPasskeyOnThisDevice()) snoozePasskeySetup();
+            pendingPasskeyRegistration = null;
+            passkeySetupDialog.close();
+        });
+        passkeySetupDialog.addEventListener('cancel', () => {
+            if (!hasPasskeyOnThisDevice()) snoozePasskeySetup();
+            pendingPasskeyRegistration = null;
+        });
         document.getElementById('open-signup').addEventListener('click', showSignupPage);
         document.getElementById('open-login').addEventListener('click', showLoginPage);
         networkButtons.forEach((button) => {
@@ -4047,6 +4679,7 @@ input::placeholder, select::placeholder {
             navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).catch(() => {});
         }
 
+        void updatePasskeyLoginAvailability();
         loadDataPlans();
         restoreSession();
     </script>

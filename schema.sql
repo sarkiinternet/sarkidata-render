@@ -22,6 +22,36 @@ CREATE TABLE IF NOT EXISTS sarki_sessions (
 CREATE INDEX IF NOT EXISTS idx_sarki_sessions_user_id
     ON sarki_sessions (user_id);
 
+CREATE TABLE IF NOT EXISTS sarki_passkeys (
+    credential_id TEXT PRIMARY KEY,
+    user_id CHAR(36) NOT NULL REFERENCES sarki_users (id) ON DELETE CASCADE,
+    public_key BYTEA NOT NULL,
+    counter BIGINT NOT NULL DEFAULT 0 CHECK (counter >= 0),
+    transports JSONB NOT NULL DEFAULT '[]'::jsonb
+        CHECK (jsonb_typeof(transports) = 'array'),
+    device_type VARCHAR(16) NOT NULL
+        CHECK (device_type IN ('singleDevice', 'multiDevice')),
+    backed_up BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_used_at TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_sarki_passkeys_user_id
+    ON sarki_passkeys (user_id);
+
+CREATE TABLE IF NOT EXISTS sarki_webauthn_challenges (
+    id CHAR(36) PRIMARY KEY,
+    challenge TEXT NOT NULL,
+    user_id CHAR(36) REFERENCES sarki_users (id) ON DELETE CASCADE,
+    purpose VARCHAR(20) NOT NULL
+        CHECK (purpose IN ('registration', 'authentication')),
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_sarki_webauthn_challenges_expires_at
+    ON sarki_webauthn_challenges (expires_at);
+
 CREATE TABLE IF NOT EXISTS sarki_data_orders (
     id CHAR(36) PRIMARY KEY,
     user_id CHAR(36) NOT NULL REFERENCES sarki_users (id) ON DELETE CASCADE,

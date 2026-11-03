@@ -1,3 +1,4 @@
 - [Sarki database scope](sarki-database-scope.md) — Database changes must preserve the existing API routes and behavior.
 - [Alrahuz order reconciliation](alrahuz-reconciliation.md) — Never retry timed-out purchases blindly; require a documented provider status lookup or callback.
 - [PWA install sheet](pwa-install-sheet.md) — Preserve manifest screenshots and public app imagery to enable the browser's richer install preview.
+- [Sarki passkey security](sarki-passkey-security.md) — Keep device biometrics local; store public passkey credentials and retain password fallback.
