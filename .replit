@@ -47,4 +47,4 @@ channel = "stable-25_05"
 [userenv]
 
 [userenv.shared]
-FRONTEND_ORIGINS = "https://sarki.com.ng"
+FRONTEND_ORIGINS = "https://sarki.com.ng,https://www.sarki.com.ng"
