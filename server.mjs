@@ -301,7 +301,7 @@ async function createVirtualAccounts(userId, phone, name, email) {
             },
             body: JSON.stringify({
                 email,
-                name: `${name.trim().split(/\s+/)[0]}-SarkiData`,
+                name,
                 phoneNumber: localPhone,
                 bankcode: [PAYVESSEL_9PSB_BANK_CODE],
                 account_type: "STATIC",
