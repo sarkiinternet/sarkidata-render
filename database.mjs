@@ -2,7 +2,7 @@ import pg from "pg";
 
 const { Pool } = pg;
 const DATABASE_CONFIGURATION_ERROR =
-    "Account services require the Replit PostgreSQL database. Ensure DATABASE_URL is configured.";
+    "Account services require PostgreSQL. Ensure DATABASE_URL is configured.";
 const connectionString = process.env.DATABASE_URL?.trim();
 
 const postgresPool = connectionString
