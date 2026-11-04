@@ -1,0 +1,6 @@
+[build]
+command = "pnpm run build && node scripts/build-netlify.mjs"
+publish = "dist/public"
+
+[build.environment]
+SARKI_API_BASE_URL = "https://api.sarki.com.ng"

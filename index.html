@@ -12,6 +12,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/pwa-icon-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-icon-192.png">
+    <script src="/sarki-config.js"></script>
     <script>
         (() => {
             const standalone = window.matchMedia?.('(display-mode: standalone)').matches
@@ -3162,6 +3163,9 @@ input::placeholder, select::placeholder {
     </div>
 
     <script>
+        const API_BASE_URL = typeof window.SARKI_API_BASE_URL === 'string'
+            ? window.SARKI_API_BASE_URL.replace(/\/+$/, '')
+            : '';
         const landingPage = document.getElementById('landing-page');
         const loginPage = document.getElementById('login-page');
         const signupPage = document.getElementById('signup-page');
@@ -3897,14 +3901,19 @@ input::placeholder, select::placeholder {
         async function requestJson(path, { method = 'GET', body } = {}) {
             const options = {
                 method,
-                credentials: 'same-origin',
+                credentials: API_BASE_URL && path.startsWith('/api/')
+                    ? 'include'
+                    : 'same-origin',
                 headers: {}
             };
             if (body !== undefined) {
                 options.headers['Content-Type'] = 'application/json';
                 options.body = JSON.stringify(body);
             }
-            const response = await fetch(path, options);
+            const requestPath = API_BASE_URL && path.startsWith('/api/')
+                ? `${API_BASE_URL}${path}`
+                : path;
+            const response = await fetch(requestPath, options);
             const payload = await response.json().catch(() => null);
             if (!response.ok) {
                 const error = new Error(payload?.error || 'The request could not be completed. Please try again.');
