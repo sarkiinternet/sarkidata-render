@@ -26,32 +26,45 @@ const RATE_LIMIT_PER_PHONE = 8;
 const RATE_LIMIT_DATA_PURCHASES_PER_ACCOUNT = 8;
 const MAX_REQUEST_BYTES = 16 * 1024;
 const appDirectory = dirname(fileURLToPath(import.meta.url));
-const landingPagePath = resolve(appDirectory, "index.html");
-const sarkiLogoPath = resolve(appDirectory, "sarki-logo.jpg");
+const frontendDirectory = resolve(appDirectory, "frontend");
+const landingPagePath = resolve(frontendDirectory, "index.html");
+const sarkiLogoPath = resolve(frontendDirectory, "sarki-logo.jpg");
+const allowedFrontendOrigins = new Set(
+    (process.env.FRONTEND_ORIGINS || "")
+        .split(",")
+        .map((origin) => {
+            try {
+                return new URL(origin.trim()).origin;
+            } catch {
+                return null;
+            }
+        })
+        .filter(Boolean),
+);
 const pwaStaticAssets = new Map([
     ["/manifest.webmanifest", {
-        path: resolve(appDirectory, "manifest.webmanifest"),
+        path: resolve(frontendDirectory, "manifest.webmanifest"),
         contentType: "application/manifest+json; charset=utf-8",
         cacheControl: "no-cache",
     }],
     ["/service-worker.js", {
-        path: resolve(appDirectory, "service-worker.js"),
+        path: resolve(frontendDirectory, "service-worker.js"),
         contentType: "application/javascript; charset=utf-8",
         cacheControl: "no-cache",
         serviceWorker: true,
     }],
     ["/pwa-icon-192.png", {
-        path: resolve(appDirectory, "pwa-icon-192.png"),
+        path: resolve(frontendDirectory, "pwa-icon-192.png"),
         contentType: "image/png",
         cacheControl: "public, max-age=31536000, immutable",
     }],
     ["/pwa-icon-512.png", {
-        path: resolve(appDirectory, "pwa-icon-512.png"),
+        path: resolve(frontendDirectory, "pwa-icon-512.png"),
         contentType: "image/png",
         cacheControl: "public, max-age=31536000, immutable",
     }],
     ["/pwa-screenshot-mobile.png", {
-        path: resolve(appDirectory, "pwa-screenshot-mobile.png"),
+        path: resolve(frontendDirectory, "pwa-screenshot-mobile.png"),
         contentType: "image/png",
         cacheControl: "public, max-age=300",
     }],
@@ -114,16 +127,41 @@ function isSameOriginRequest(request) {
     }
 }
 
+function isAllowedFrontendOrigin(origin) {
+    if (typeof origin !== "string") return false;
+    try {
+        const parsedOrigin = new URL(origin);
+        return parsedOrigin.origin === origin && allowedFrontendOrigins.has(parsedOrigin.origin);
+    } catch {
+        return false;
+    }
+}
+
+function isTrustedRequestOrigin(request) {
+    return isSameOriginRequest(request) || isAllowedFrontendOrigin(request.headers.origin);
+}
+
+function setApiCorsHeaders(request, response) {
+    const origin = request.headers.origin;
+    if (isSameOriginRequest(request) || isAllowedFrontendOrigin(origin)) {
+        response.setHeader("Access-Control-Allow-Origin", origin);
+        response.setHeader("Access-Control-Allow-Credentials", "true");
+        response.setHeader("Vary", "Origin");
+    }
+}
+
 function secureCookie(request) {
     const forwardedProtocol = getFirstHeaderValue(request.headers["x-forwarded-proto"]).toLowerCase();
     return forwardedProtocol === "https" || Boolean(request.socket.encrypted);
 }
 
 function setSessionCookie(request, response, token) {
-    const secure = secureCookie(request) ? "; Secure" : "";
+    const crossOriginFrontend = isAllowedFrontendOrigin(request.headers.origin);
+    const secure = secureCookie(request) || crossOriginFrontend ? "; Secure" : "";
+    const sameSite = crossOriginFrontend ? "None" : "Lax";
     response.setHeader(
         "Set-Cookie",
-        `${COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=Lax${secure}`,
+        `${COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=${sameSite}${secure}`,
     );
 }
 
@@ -240,7 +278,7 @@ async function readJsonBody(request) {
 }
 
 function requireSameOrigin(request) {
-    if (!isSameOriginRequest(request)) {
+    if (!isTrustedRequestOrigin(request)) {
         throw new HttpError(403, "This request could not be verified. Refresh the page and try again.");
     }
 }
@@ -777,11 +815,25 @@ const server = createServer(async (request, response) => {
 
     try {
         pathname = new URL(request.url || "/", "http://localhost").pathname;
+        if (pathname.startsWith("/api/") && request.method === "OPTIONS") {
+            if (!isTrustedRequestOrigin(request)) {
+                return sendJson(response, 403, { error: "This request could not be verified." });
+            }
+            setApiCorsHeaders(request, response);
+            response.writeHead(204, {
+                "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+                "Access-Control-Allow-Headers": "Content-Type",
+                "Access-Control-Max-Age": "600",
+            });
+            response.end();
+            return;
+        }
         if (pathname === "/api/webhooks/payvessel" && request.method === "POST") {
             await handlePayVesselWebhook(request, response);
             return;
         }
         if (pathname.startsWith("/api/")) {
+            setApiCorsHeaders(request, response);
             await handleApi(request, response, pathname);
             return;
         }

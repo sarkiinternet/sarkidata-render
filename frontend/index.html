@@ -6,6 +6,7 @@
     <title>SarkiData | Data bundles</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23b6f36a'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='20' font-weight='700' fill='%23183b2b'%3ES%3C/text%3E%3C/svg%3E">
     <meta name="theme-color" content="#ffffff">
+    <meta name="sarki-api-url" content="https://sarki.com.ng">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SarkiData">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -3221,6 +3222,11 @@ input::placeholder, select::placeholder {
         const purchaseError = document.getElementById('purchase-error');
         const purchaseMessage = document.getElementById('purchase-message');
         const orderHistoryList = document.getElementById('order-history-list');
+        const configuredApiUrl = document.querySelector('meta[name="sarki-api-url"]')?.content.trim();
+        const isReplitPreview = /\.replit\.dev$/i.test(window.location.hostname);
+        const API_URL = isReplitPreview
+            ? window.location.origin
+            : configuredApiUrl || window.location.origin;
         const SESSION_IDLE_TIMEOUT_MS = 5 * 60 * 1000;
         const SESSION_REFRESH_INTERVAL_MS = 10 * 1000;
         const PWA_LAUNCH_MIN_DURATION_MS = 3000;
@@ -3897,14 +3903,14 @@ input::placeholder, select::placeholder {
         async function requestJson(path, { method = 'GET', body } = {}) {
             const options = {
                 method,
-                credentials: 'same-origin',
+                credentials: 'include',
                 headers: {}
             };
             if (body !== undefined) {
                 options.headers['Content-Type'] = 'application/json';
                 options.body = JSON.stringify(body);
             }
-            const response = await fetch(path, options);
+            const response = await fetch(new URL(path, API_URL), options);
             const payload = await response.json().catch(() => null);
             if (!response.ok) {
                 const error = new Error(payload?.error || 'The request could not be completed. Please try again.');
