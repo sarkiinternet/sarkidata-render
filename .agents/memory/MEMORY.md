@@ -2,3 +2,5 @@
 - [Alrahuz order reconciliation](alrahuz-reconciliation.md) — Never retry timed-out purchases blindly; require a documented provider status lookup or callback.
 - [PWA install sheet](pwa-install-sheet.md) — Preserve manifest screenshots and public app imagery to enable the browser's richer install preview.
 - [PayVessel account names](payvessel-account-names.md) — Docs define `name` as the customer's full name; no custom account-name or account-delete operation is documented.
+- [Sarki hosting budget](sarki-hosting-budget.md) — Keep Replit usage within the user's $20 monthly credit budget; separate observed charges from traffic-based projections.
+- [PayVessel balance sync](payvessel-balance-sync.md) — Webhooks update the database, not an already-open browser; avoid recurring balance polling unless real-time sync is explicitly requested.
