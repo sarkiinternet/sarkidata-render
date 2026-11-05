@@ -17,6 +17,12 @@
       "label": "SarkiData home and data bundles"
     }
   ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "/manifest.webmanifest"
+    }
+  ],
   "icons": [
     {
       "src": "/pwa-icon-192.png",

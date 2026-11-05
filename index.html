@@ -3598,6 +3598,22 @@ input::placeholder, select::placeholder {
                 || navigator.standalone === true;
         }
 
+        async function isSarkiInstalledOnDevice() {
+            if (isSarkiInstalled()) return true;
+            if (typeof navigator.getInstalledRelatedApps !== 'function') return false;
+
+            try {
+                const installedApps = await navigator.getInstalledRelatedApps();
+                const manifestUrl = new URL('/manifest.webmanifest', window.location.origin).href;
+                return installedApps.some((app) => {
+                    if (app.platform !== 'webapp' || !app.url) return false;
+                    return new URL(app.url, window.location.href).href === manifestUrl;
+                });
+            } catch {
+                return false;
+            }
+        }
+
         async function dismissPwaLaunchSplash() {
             if (!isStandalonePwa || pwaLaunchSplash.classList.contains('is-dismissed')) return;
             const recordedStart = Number(document.documentElement.dataset.pwaLaunchStartedAt);
@@ -3613,9 +3629,14 @@ input::placeholder, select::placeholder {
             pwaLaunchSplash.classList.add('is-dismissed');
         }
 
-        function showInstallHelp(reason = 'could-not-start') {
+        async function showInstallHelp(reason = 'could-not-start') {
             if (isStandalonePwa || isSarkiInstalled()) {
                 setLoginFallbackVisible(false);
+                return;
+            }
+
+            if (reason !== 'dismissed' && await isSarkiInstalledOnDevice()) {
+                markInstallComplete({ alreadyInstalled: true });
                 return;
             }
 
@@ -3670,7 +3691,7 @@ input::placeholder, select::placeholder {
             installProgressRing.setAttribute('aria-hidden', String(!installFlowActive && !appInstallConfirmed));
         }
 
-        function markInstallComplete() {
+        function markInstallComplete({ alreadyInstalled = false } = {}) {
             appInstallConfirmed = true;
             installFlowActive = false;
             installProgressComplete = true;
@@ -3690,8 +3711,10 @@ input::placeholder, select::placeholder {
                 // Installed state still updates if browser storage is unavailable.
             }
             setInstallFeedback(
-                'SarkiData is installed',
-                'Your app is ready to open from your home screen.',
+                alreadyInstalled ? 'SarkiData is already installed' : 'SarkiData is installed',
+                alreadyInstalled
+                    ? 'Open it from your home screen to continue.'
+                    : 'Your app is ready to open from your home screen.',
                 'success',
                 '✓'
             );
@@ -3792,12 +3815,7 @@ input::placeholder, select::placeholder {
             setLoginFallbackVisible(false);
             hideInstallOnboardingCue();
             if (isSarkiInstalled()) {
-                setInstallFeedback(
-                    'SarkiData is already installed',
-                    'Open it from your home screen to continue.',
-                    'success',
-                    '✓'
-                );
+                markInstallComplete({ alreadyInstalled: true });
                 return;
             }
             if (!deferredInstallPrompt) {
