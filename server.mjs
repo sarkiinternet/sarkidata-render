@@ -29,11 +29,6 @@ const appDirectory = dirname(fileURLToPath(import.meta.url));
 const landingPagePath = resolve(appDirectory, "index.html");
 const sarkiLogoPath = resolve(appDirectory, "sarki-logo.jpg");
 const pwaStaticAssets = new Map([
-    ["/sarki-config.js", {
-        path: resolve(appDirectory, "sarki-config.js"),
-        contentType: "application/javascript; charset=utf-8",
-        cacheControl: "no-store",
-    }],
     ["/manifest.webmanifest", {
         path: resolve(appDirectory, "manifest.webmanifest"),
         contentType: "application/manifest+json; charset=utf-8",
@@ -104,84 +99,19 @@ function requestHost(request) {
         || getFirstHeaderValue(request.headers.host);
 }
 
-const trustedFrontendOrigins = new Set(
-    [process.env.FRONTEND_ORIGIN, process.env.FRONTEND_ORIGINS]
-        .filter(Boolean)
-        .join(",")
-        .split(",")
-        .map((value) => {
-            try {
-                const origin = new URL(value.trim());
-                return origin.protocol === "https:" || origin.protocol === "http:"
-                    ? origin.origin
-                    : null;
-            } catch {
-                return null;
-            }
-        })
-        .filter(Boolean),
-);
-
 function isSameOriginRequest(request) {
-    return Boolean(getAllowedRequestOrigin(request));
-}
-
-function getAllowedRequestOrigin(request) {
     const origin = request.headers.origin;
-    if (typeof origin !== "string") return null;
+    const forwardedHost = requestHost(request);
+    if (typeof origin !== "string" || !forwardedHost) return false;
 
     try {
         const originUrl = new URL(origin);
-        if (originUrl.protocol !== "https:" && originUrl.protocol !== "http:") return null;
-        if (trustedFrontendOrigins.has(originUrl.origin)) return originUrl.origin;
-        const forwardedHost = requestHost(request);
-        if (!forwardedHost) return null;
+        if (originUrl.protocol !== "https:" && originUrl.protocol !== "http:") return false;
         const expectedUrl = new URL(`${originUrl.protocol}//${forwardedHost}`);
-        return originUrl.origin === expectedUrl.origin ? originUrl.origin : null;
+        return originUrl.origin === expectedUrl.origin;
     } catch {
-        return null;
+        return false;
     }
-}
-
-function applyCorsHeaders(request, response) {
-    const origin = getAllowedRequestOrigin(request);
-    if (!origin) return null;
-    response.setHeader("Access-Control-Allow-Origin", origin);
-    response.setHeader("Access-Control-Allow-Credentials", "true");
-    const existingVary = response.getHeader("Vary");
-    response.setHeader("Vary", existingVary ? `${existingVary}, Origin` : "Origin");
-    return origin;
-}
-
-function handleCorsPreflight(request, response, origin) {
-    if (!origin) {
-        return sendJson(response, 403, {
-            error: "This request could not be verified. Refresh the page and try again.",
-        });
-    }
-
-    const requestedMethod = getFirstHeaderValue(
-        request.headers["access-control-request-method"],
-    ).toUpperCase();
-    const requestedHeaders = getFirstHeaderValue(
-        request.headers["access-control-request-headers"],
-    ).toLowerCase().split(",").map((header) => header.trim()).filter(Boolean);
-    const allowedHeaders = new Set(["content-type"]);
-
-    if (
-        (requestedMethod && !["GET", "POST"].includes(requestedMethod))
-        || requestedHeaders.some((header) => !allowedHeaders.has(header))
-    ) {
-        return sendJson(response, 403, {
-            error: "This request could not be verified. Refresh the page and try again.",
-        });
-    }
-
-    response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    response.setHeader("Access-Control-Allow-Headers", "Content-Type");
-    response.setHeader("Access-Control-Max-Age", "600");
-    response.writeHead(204);
-    response.end();
 }
 
 function secureCookie(request) {
@@ -847,11 +777,6 @@ const server = createServer(async (request, response) => {
 
     try {
         pathname = new URL(request.url || "/", "http://localhost").pathname;
-        const allowedOrigin = applyCorsHeaders(request, response);
-        if (request.method === "OPTIONS" && pathname.startsWith("/api/")) {
-            handleCorsPreflight(request, response, allowedOrigin);
-            return;
-        }
         if (pathname === "/api/webhooks/payvessel" && request.method === "POST") {
             await handlePayVesselWebhook(request, response);
             return;
