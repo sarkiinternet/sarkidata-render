@@ -2,8 +2,8 @@ import pg from "pg";
 
 const { Pool } = pg;
 const DATABASE_CONFIGURATION_ERROR =
-    "Account services require PostgreSQL. Ensure DATABASE_URL is configured.";
-const connectionString = process.env.DATABASE_URL?.trim();
+    "Account services require PostgreSQL. Ensure SUPABASE_DATABASE_URL is configured.";
+const connectionString = process.env.SUPABASE_DATABASE_URL?.trim();
 
 const postgresPool = connectionString
     ? new Pool({

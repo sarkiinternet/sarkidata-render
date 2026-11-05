@@ -9,8 +9,8 @@ When changing Sarki's database implementation, preserve the existing API routes,
 
 **How to apply:** isolate SQL dialect and connection changes behind the database layer; do not refactor API handlers or purchase logic as part of a database migration.
 
-Sarki uses the user's Neon PostgreSQL database through `DATABASE_URL`. Do not switch back to Replit's managed database unless the user explicitly asks. Keep the pool able to reach zero idle connections, release checked-out clients before provider/network calls, and close the pool during graceful shutdown.
+Sarki uses the user's Supabase PostgreSQL database through `SUPABASE_DATABASE_URL`. Do not switch back to Neon or Replit's managed database unless the user explicitly asks. Keep the pool able to reach zero idle connections, release checked-out clients before provider/network calls, and close the pool during graceful shutdown.
 
-**Why:** the user explicitly moved Sarki's data to Neon and requires the server to scale down to zero when traffic stops to avoid idle billing.
+**Why:** the user chose Supabase to reduce database costs and authorized moving existing records from Neon.
 
-**How to apply:** keep pool idle settings short and do not hold a database client across external API work; preserve existing API contracts and purchase behavior.
+**How to apply:** keep pool idle settings short and do not hold a database client across external API work; preserve API contracts and purchase behavior.
