@@ -4525,10 +4525,16 @@ input::placeholder, select::placeholder {
             if (!purchasePage.hidden && currentUser) void loadRecentOrders();
         });
         window.setInterval(() => {
-            if (!purchasePage.hidden && currentUser && navigator.onLine && !purchaseInProgress) {
+            if (
+                hasUnresolvedOrder
+                && !purchasePage.hidden
+                && currentUser
+                && navigator.onLine
+                && !purchaseInProgress
+            ) {
                 void loadRecentOrders();
             }
-        }, 10000);
+        }, 30000);
 
         async function continueWithAccountCreation(credentials) {
             const signupPhone = document.getElementById('signup-phone');
