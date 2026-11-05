@@ -49,6 +49,7 @@ CREATE INDEX IF NOT EXISTS idx_sarki_data_orders_status_created_at
 CREATE OR REPLACE FUNCTION sarki_touch_data_order_updated_at()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = pg_catalog
 AS $$
 BEGIN
     NEW.updated_at = CURRENT_TIMESTAMP;
@@ -90,3 +91,22 @@ CREATE TABLE IF NOT EXISTS sarki_payvessel_deposits (
 
 CREATE INDEX IF NOT EXISTS idx_sarki_payvessel_user_created
     ON sarki_payvessel_deposits (user_id, created_at);
+
+ALTER TABLE sarki_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sarki_wallets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sarki_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sarki_data_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sarki_virtual_accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sarki_payvessel_deposits ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL PRIVILEGES ON TABLE
+    sarki_users,
+    sarki_wallets,
+    sarki_sessions,
+    sarki_data_orders,
+    sarki_virtual_accounts,
+    sarki_payvessel_deposits
+FROM PUBLIC, anon, authenticated;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+    REVOKE ALL PRIVILEGES ON TABLES FROM PUBLIC, anon, authenticated;

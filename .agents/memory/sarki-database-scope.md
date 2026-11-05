@@ -14,3 +14,9 @@ Sarki uses the user's Supabase PostgreSQL database through `SUPABASE_DATABASE_UR
 **Why:** the user chose Supabase to reduce database costs and authorized moving existing records from Neon.
 
 **How to apply:** keep pool idle settings short and do not hold a database client across external API work; preserve API contracts and purchase behavior.
+
+Supabase tables are backend-only: enable RLS with no client policies and revoke `PUBLIC`, `anon`, and `authenticated` table grants. Keep access through the server-side `postgres` connection; never expose its secret in browser code.
+
+**Why:** the app uses its own authenticated API routes, and its public Supabase roles must not reach password hashes, sessions, wallet balances, or virtual-account data.
+
+**How to apply:** when adding public-schema tables or changing the database schema, preserve the same backend-only access boundary and verify the server role still works.
