@@ -286,7 +286,9 @@ input::placeholder, select::placeholder {
             display: none;
             place-items: center;
             padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
-            background: var(--paper);
+            background:
+                radial-gradient(ellipse at 50% 42%, rgba(182, 243, 106, 0.18), transparent 42%),
+                linear-gradient(180deg, #ffffff 0%, #fbfff7 100%);
             color: var(--ink);
             opacity: 1;
             transition: opacity 260ms ease;
@@ -311,47 +313,85 @@ input::placeholder, select::placeholder {
             align-items: center;
             flex-direction: column;
             text-align: center;
-            transform: translateY(clamp(24px, 9vh, 80px));
+            transform: translateY(-2vh);
+        }
+
+        .pwa-launch-mark {
+            position: relative;
+            display: grid;
+            width: 88px;
+            height: 88px;
+            margin-bottom: 22px;
+            place-items: center;
+            border: 1px solid rgba(116, 171, 64, 0.18);
+            border-radius: 28px;
+            background: linear-gradient(145deg, #f4ffe7 0%, #e6ffd0 100%);
+            box-shadow:
+                0 18px 42px rgba(63, 112, 39, 0.14),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            animation: pwa-launch-breathe 2.8s ease-in-out infinite;
         }
 
         .pwa-launch-logo {
             display: block;
-            width: 136px;
-            height: 136px;
-            margin-bottom: 28px;
+            width: 62px;
+            height: 62px;
             object-fit: contain;
             mix-blend-mode: multiply;
         }
 
         .pwa-launch-title {
-            margin: 0 0 24px;
+            margin: 0 0 20px;
             color: var(--ink);
-            font-size: 26px;
-            font-weight: 760;
-            letter-spacing: -0.035em;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.045em;
             line-height: 1.15;
         }
 
-        .pwa-launch-spinner {
-            width: 24px;
-            height: 24px;
-            margin-bottom: 20px;
-            border: 3px solid rgba(182, 243, 106, 0.24);
-            border-top-color: #9cde4e;
-            border-left-color: #9cde4e;
-            border-radius: 50%;
-            animation: pwa-launch-spin 850ms linear infinite;
+        .pwa-launch-progress {
+            width: 116px;
+            height: 4px;
+            margin-bottom: 17px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(82, 117, 62, 0.12);
+        }
+
+        .pwa-launch-progress span {
+            display: block;
+            width: 38%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #91d64c, #b6f36a);
+            animation: pwa-launch-progress 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
 
         .pwa-launch-message {
             margin: 0;
-            color: #454d47;
-            font-size: 16px;
+            color: #59645c;
+            font-size: 14px;
+            font-weight: 520;
+            letter-spacing: 0.005em;
             line-height: 1.5;
         }
 
-        @keyframes pwa-launch-spin {
-            to { transform: rotate(360deg); }
+        @keyframes pwa-launch-progress {
+            from { transform: translateX(-120%); }
+            to { transform: translateX(340%); }
+        }
+
+        @keyframes pwa-launch-breathe {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .pwa-launch-mark,
+            .pwa-launch-progress span {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
         }
 
         .landing-page {
@@ -1872,13 +1912,73 @@ input::placeholder, select::placeholder {
         }
 
         #wallet-page #balance-amount {
+            flex: 0 1 auto;
+            min-width: 0;
             margin: 0;
             color: #fff;
             font-family: inherit;
-            font-size: clamp(36px, 7vw, 54px);
+            font-size: clamp(30px, 7.4vw, 48px);
             font-weight: 780;
             letter-spacing: -0.06em;
             line-height: 1.05;
+            overflow-wrap: normal;
+            white-space: nowrap;
+        }
+
+        .wallet-balance-row {
+            display: flex;
+            width: 100%;
+            min-width: 0;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .balance-refresh-button {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            place-items: center;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--green);
+            cursor: pointer;
+            transition: background 180ms ease, transform 180ms ease, opacity 180ms ease;
+        }
+
+        .balance-refresh-button:hover:not(:disabled) {
+            transform: scale(1.07);
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .balance-refresh-button:focus-visible {
+            outline: 2px solid var(--green);
+            outline-offset: 3px;
+        }
+
+        .balance-refresh-button:disabled {
+            cursor: wait;
+            opacity: 0.72;
+        }
+
+        .balance-refresh-button svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 1.8;
+        }
+
+        .balance-refresh-button.is-refreshing svg {
+            animation: wallet-balance-spin 800ms linear infinite;
+        }
+
+        @keyframes wallet-balance-spin {
+            to { transform: rotate(360deg); }
         }
 
         .wallet-card-bottom {
@@ -1973,56 +2073,6 @@ input::placeholder, select::placeholder {
             color: #566158;
             font-size: 14px;
             overflow-wrap: anywhere;
-        }
-
-        .deposit-balance-check {
-            margin-top: 14px;
-            padding: 14px;
-            border: 1px solid rgba(23, 33, 28, 0.08);
-            border-radius: 16px;
-            background: rgba(255, 255, 255, 0.84);
-        }
-
-        .deposit-balance-check[hidden] {
-            display: none;
-        }
-
-        .deposit-balance-check button {
-            width: 100%;
-            min-height: 46px;
-            padding: 0 16px;
-            border: 0;
-            border-radius: 999px;
-            background: var(--green);
-            color: var(--green-dark);
-            font: inherit;
-            font-size: 13px;
-            font-weight: 780;
-            cursor: pointer;
-            transition: transform 180ms ease, background 180ms ease;
-        }
-
-        .deposit-balance-check button:hover:not(:disabled) {
-            transform: translateY(-1px);
-            background: #c5ff83;
-        }
-
-        .deposit-balance-check button:focus-visible {
-            outline: 2px solid var(--green-dark);
-            outline-offset: 3px;
-        }
-
-        .deposit-balance-check button:disabled {
-            cursor: wait;
-            opacity: 0.7;
-        }
-
-        .deposit-balance-status {
-            min-height: 1.4em;
-            margin: 8px 2px 0;
-            color: #566158;
-            font-size: 12px;
-            line-height: 1.4;
         }
 
         #plans-page .screen-shell {
@@ -2569,6 +2619,10 @@ input::placeholder, select::placeholder {
             .wallet-card-inner {
                 transition: none;
             }
+
+            .balance-refresh-button.is-refreshing svg {
+                animation: none;
+            }
         }
 
         @media (max-width: 520px) {
@@ -2696,6 +2750,16 @@ input::placeholder, select::placeholder {
 
 /* Small phones */
 @media (max-width: 380px) {
+    #wallet-page #balance-amount {
+        font-size: clamp(24px, 7.5vw, 29px);
+    }
+
+    .balance-refresh-button {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+
     .tiktok-plan-feature {
         gap: 7px !important;
         padding: 11px !important;
@@ -2738,10 +2802,12 @@ input::placeholder, select::placeholder {
 <body class="session-checking">
     <div id="pwa-launch-splash" class="pwa-launch-splash" role="status" aria-live="polite" aria-label="Connecting to SarkiData">
         <div class="pwa-launch-content">
-            <img class="pwa-launch-logo" src="/sarki-logo.jpg" alt="">
+            <div class="pwa-launch-mark">
+                <img class="pwa-launch-logo" src="/pwa-icon-192.png" alt="">
+            </div>
             <p class="pwa-launch-title">SarkiData</p>
-            <span class="pwa-launch-spinner" aria-hidden="true"></span>
-            <p class="pwa-launch-message">Connecting to SarkiData...</p>
+            <div class="pwa-launch-progress" aria-hidden="true"><span></span></div>
+            <p class="pwa-launch-message">Getting your wallet ready</p>
         </div>
     </div>
     <main id="landing-page" class="landing-page">
@@ -3012,7 +3078,23 @@ input::placeholder, select::placeholder {
                             <span class="wallet-status">Available</span>
                         </div>
                         <p class="wallet-balance-label">Available balance</p>
-                        <p id="balance-amount" class="wallet-balance">₦0.00</p>
+                        <div class="wallet-balance-row">
+                            <p id="balance-amount" class="wallet-balance">₦0.00</p>
+                            <button
+                                id="balance-refresh-button"
+                                class="balance-refresh-button"
+                                type="button"
+                                aria-label="Refresh wallet balance"
+                                aria-describedby="balance-refresh-status"
+                                aria-busy="false"
+                                title="Refresh wallet balance"
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M20 11a8 8 0 0 0-14.9-3M4 5v3h3M4 13a8 8 0 0 0 14.9 3M20 19v-3h-3"/>
+                                </svg>
+                            </button>
+                            <span id="balance-refresh-status" class="visually-hidden" role="status" aria-live="polite"></span>
+                        </div>
                         <div class="wallet-card-bottom">
                             <span>Ready for your next bundle</span>
                             <span>SARKI</span>
@@ -3047,12 +3129,6 @@ input::placeholder, select::placeholder {
                     <span id="deposit-button-icon" aria-hidden="true">↗</span>
                 </button>
             </div>
-            <section id="deposit-balance-check" class="deposit-balance-check" aria-label="Check a wallet deposit" hidden>
-                <button id="check-deposit-balance-button" type="button">I’ve sent a transfer — check balance</button>
-                <p id="deposit-balance-status" class="deposit-balance-status" role="status" aria-live="polite">
-                    PayVessel updates your wallet after confirming the transfer.
-                </p>
-            </section>
             <p class="wallet-funding-notice">Send money to your permanent 9PSB virtual account to fund your wallet.</p>
         </div>
     </main>
@@ -3354,7 +3430,6 @@ input::placeholder, select::placeholder {
             depositButton.setAttribute('aria-expanded', String(showDeposit));
             depositButtonLabel.textContent = showDeposit ? 'BALANCE' : 'DEPOSIT';
             depositButtonIcon.textContent = showDeposit ? '←' : '↗';
-            document.getElementById('deposit-balance-check').hidden = !showDeposit;
         }
 
         function updateLandingActions() {
@@ -4567,21 +4642,23 @@ input::placeholder, select::placeholder {
         depositButton.addEventListener('click', () => {
             setDepositCardShowing(depositButton.getAttribute('aria-expanded') !== 'true');
         });
-        document.getElementById('check-deposit-balance-button').addEventListener('click', async (event) => {
+        document.getElementById('balance-refresh-button').addEventListener('click', async (event) => {
             const button = event.currentTarget;
-            const status = document.getElementById('deposit-balance-status');
+            const status = document.getElementById('balance-refresh-status');
             button.disabled = true;
-            button.textContent = 'Checking balance…';
-            status.textContent = 'Checking for a confirmed transfer.';
-            const updated = await refreshWalletBalance();
-            if (updated) {
-                button.textContent = 'Check balance again';
-                status.textContent = 'Balance checked. If your transfer is not listed yet, try again after PayVessel confirms it.';
-            } else {
-                button.textContent = 'Try checking again';
-                status.textContent = 'Could not check your balance right now. Please try again.';
+            button.classList.add('is-refreshing');
+            button.setAttribute('aria-busy', 'true');
+            status.textContent = 'Checking your wallet balance.';
+            try {
+                const updated = await refreshWalletBalance();
+                status.textContent = updated
+                    ? 'Your wallet balance is up to date.'
+                    : 'Could not refresh your wallet balance. Please try again.';
+            } finally {
+                button.disabled = false;
+                button.classList.remove('is-refreshing');
+                button.setAttribute('aria-busy', 'false');
             }
-            button.disabled = false;
         });
         document.getElementById('plans-wallet-button').addEventListener('click', () => showWalletPage());
         document.getElementById('plans-retry-button').addEventListener('click', loadDataPlans);
