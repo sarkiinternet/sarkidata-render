@@ -1610,6 +1610,421 @@ input::placeholder, select::placeholder {
             line-height: 1.5;
         }
 
+        .admin-shell {
+            width: min(920px, calc(100% - 36px));
+            padding-top: 38px;
+        }
+
+        .admin-access-card,
+        .admin-panel {
+            border: 1px solid rgba(23, 33, 28, 0.09);
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: 0 16px 40px rgba(24, 59, 43, 0.07);
+        }
+
+        .admin-access-card {
+            padding: 26px;
+        }
+
+        .admin-panel {
+            padding: 22px;
+        }
+
+        .admin-topline,
+        .admin-panel-heading,
+        .admin-user-heading,
+        .admin-influencer-row,
+        .admin-pagination,
+        .admin-balance-summary,
+        .admin-user-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .admin-topline {
+            margin-bottom: 22px;
+        }
+
+        .admin-topline .screen-description {
+            margin: 8px 0 0;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 20px 0;
+            padding: 5px;
+            border: 1px solid #e5ece1;
+            border-radius: 15px;
+            background: #f5f8f2;
+        }
+
+        .admin-tab,
+        .admin-secondary-button,
+        .admin-primary-button,
+        .admin-danger-button {
+            min-height: 42px;
+            padding: 0 15px;
+            border-radius: 12px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+        }
+
+        .admin-tab {
+            flex: 1;
+            border: 0;
+            background: transparent;
+            color: #607066;
+        }
+
+        .admin-tab[aria-selected="true"] {
+            background: #fff;
+            color: #193e2d;
+            box-shadow: 0 3px 10px rgba(24, 59, 43, 0.08);
+        }
+
+        .admin-secondary-button {
+            border: 1px solid #dce7d9;
+            background: #fff;
+            color: #31513b;
+        }
+
+        .admin-primary-button {
+            border: 0;
+            background: #1f713e;
+            color: #fff;
+        }
+
+        .admin-danger-button {
+            min-height: 36px;
+            border: 1px solid #f0cdcd;
+            background: #fff8f8;
+            color: #a12e2e;
+        }
+
+        .admin-primary-button:hover,
+        .admin-secondary-button:hover,
+        .admin-danger-button:hover,
+        .admin-tab:hover {
+            transform: translateY(-1px);
+        }
+
+        .admin-primary-button:disabled,
+        .admin-secondary-button:disabled,
+        .admin-danger-button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+            transform: none;
+        }
+
+        .admin-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .admin-search,
+        .admin-balance-form input,
+        .admin-balance-form select,
+        .admin-balance-form textarea {
+            width: 100%;
+            min-height: 44px;
+            padding: 0 13px;
+            border: 1px solid #dce5da;
+            border-radius: 12px;
+            background: #fbfcf9;
+            color: var(--ink);
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .admin-search {
+            max-width: 330px;
+        }
+
+        .admin-search:focus,
+        .admin-balance-form input:focus,
+        .admin-balance-form select:focus,
+        .admin-balance-form textarea:focus {
+            border-color: #83b957;
+            box-shadow: 0 0 0 3px rgba(131, 185, 87, 0.16);
+            outline: none;
+        }
+
+        .admin-results-count,
+        .admin-muted,
+        .admin-small-note {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .admin-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+            align-items: start;
+            gap: 16px;
+        }
+
+        .admin-user-list,
+        .admin-user-details,
+        .admin-influencer-list {
+            overflow: hidden;
+            border: 1px solid #e7ede4;
+            border-radius: 16px;
+            background: #fff;
+        }
+
+        .admin-user-list {
+            max-height: 560px;
+            overflow-y: auto;
+        }
+
+        .admin-user-row {
+            width: 100%;
+            min-height: 68px;
+            padding: 12px 14px;
+            border: 0;
+            border-bottom: 1px solid #edf1ea;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .admin-user-row:last-child {
+            border-bottom: 0;
+        }
+
+        .admin-user-row:hover,
+        .admin-user-row[aria-pressed="true"] {
+            background: #f5faef;
+        }
+
+        .admin-user-row-copy {
+            display: grid;
+            min-width: 0;
+            gap: 4px;
+        }
+
+        .admin-user-row strong,
+        .admin-influencer-row strong {
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .admin-user-row small,
+        .admin-influencer-row small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .admin-user-row-balance {
+            flex: 0 0 auto;
+            color: #1c4a34;
+            font-size: 12px;
+            font-weight: 750;
+            text-align: right;
+        }
+
+        .admin-user-details {
+            min-height: 240px;
+            padding: 18px;
+        }
+
+        .admin-user-details h2,
+        .admin-panel-heading h2 {
+            margin: 0;
+            color: var(--ink);
+            font-size: 17px;
+            letter-spacing: -0.02em;
+        }
+
+        .admin-user-heading {
+            align-items: flex-start;
+            margin-bottom: 14px;
+        }
+
+        .admin-user-heading p,
+        .admin-panel-heading p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .admin-balance-summary {
+            justify-content: flex-start;
+            margin: 14px 0 18px;
+            padding: 14px;
+            border-radius: 14px;
+            background: #f2f8ec;
+            color: #45654a;
+            font-size: 12px;
+        }
+
+        .admin-balance-summary strong {
+            margin-left: auto;
+            color: #1d4a34;
+            font-size: 19px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .admin-balance-form {
+            display: grid;
+            gap: 9px;
+            padding-top: 15px;
+            border-top: 1px solid #edf1ea;
+        }
+
+        .admin-balance-form label {
+            color: #4c5b50;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .admin-balance-form textarea {
+            min-height: 72px;
+            padding: 11px 13px;
+            resize: vertical;
+        }
+
+        .admin-balance-form .admin-primary-button {
+            justify-self: start;
+        }
+
+        .admin-inline-status {
+            min-height: 1.4em;
+            margin: 6px 0 0;
+            color: #4f6c50;
+            font-size: 12px;
+        }
+
+        .admin-adjustments {
+            display: grid;
+            gap: 9px;
+            margin: 18px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .admin-adjustments li {
+            display: grid;
+            gap: 3px;
+            padding-top: 9px;
+            border-top: 1px solid #edf1ea;
+            color: #5f6b62;
+            font-size: 11px;
+            line-height: 1.45;
+        }
+
+        .admin-adjustments strong {
+            color: #285038;
+            font-size: 12px;
+        }
+
+        .admin-pagination {
+            justify-content: flex-end;
+            margin-top: 12px;
+        }
+
+        .admin-pagination span {
+            margin-right: auto;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .admin-panel-heading {
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .admin-influencer-list {
+            margin-top: 16px;
+        }
+
+        .admin-influencer-row {
+            padding: 14px;
+            border-bottom: 1px solid #edf1ea;
+        }
+
+        .admin-influencer-row:last-child {
+            border-bottom: 0;
+        }
+
+        .admin-influencer-copy {
+            display: grid;
+            min-width: 0;
+            gap: 4px;
+        }
+
+        .admin-invite-result {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 14px;
+            border: 1px solid #d9ecc9;
+            border-radius: 14px;
+            background: #f4faed;
+        }
+
+        .admin-invite-result[hidden] {
+            display: none;
+        }
+
+        .admin-invite-code {
+            overflow-wrap: anywhere;
+            color: #1d4a34;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+        }
+
+        .admin-empty-state {
+            padding: 22px 16px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .wallet-status-indicator {
+            display: grid;
+            width: 24px;
+            height: 24px;
+            flex: 0 0 24px;
+            place-items: center;
+            margin: -4px -5px -4px -4px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .wallet-status-indicator::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 0 4px rgba(182, 243, 106, 0.15);
+        }
+
+        .wallet-status-indicator:focus-visible {
+            outline: 2px solid var(--green);
+            outline-offset: 1px;
+        }
+
         .signup-handoff-message {
             display: flex;
             align-items: flex-start;
@@ -1997,15 +2412,6 @@ input::placeholder, select::placeholder {
             font-size: 12px;
             letter-spacing: 0;
             text-transform: none;
-        }
-
-        .wallet-status::before {
-            content: "";
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--green);
-            box-shadow: 0 0 0 4px rgba(182, 243, 106, 0.15);
         }
 
         .wallet-balance-label {
@@ -2797,6 +3203,32 @@ input::placeholder, select::placeholder {
         }
         /* FIX: Compact TikTok card on the Choose a Data Plan page only */
 @media (max-width: 760px) {
+    .admin-shell {
+        width: calc(100% - 28px);
+        padding-top: 30px;
+    }
+
+    .admin-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-user-list {
+        max-height: 330px;
+    }
+
+    .admin-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-search {
+        max-width: none;
+    }
+
+    .admin-results-count {
+        align-self: flex-end;
+    }
+
     .tiktok-plan-feature {
         display: flex !important;
         flex-direction: row !important;
@@ -3196,7 +3628,10 @@ input::placeholder, select::placeholder {
                     <div class="wallet-card-face wallet-card-front" aria-hidden="false">
                         <div class="wallet-card-top">
                             <span>SARKI WALLET</span>
-                            <span class="wallet-status">Available</span>
+                            <span class="wallet-status">
+                                <button id="admin-entry-trigger" class="wallet-status-indicator" type="button" aria-label="Wallet status indicator"></button>
+                                Available
+                            </span>
                         </div>
                         <p class="wallet-balance-label">Available balance</p>
                         <div class="wallet-balance-row">
@@ -3251,6 +3686,125 @@ input::placeholder, select::placeholder {
                 </button>
             </div>
             <p class="wallet-funding-notice">Send money to your permanent 9PSB virtual account to fund your wallet.</p>
+        </div>
+    </main>
+
+    <main id="admin-login-page" class="app-screen" hidden>
+        <header class="app-header">
+            <div class="brand" aria-label="SARKI">
+                <span class="brand-mark" aria-hidden="true"><img class="brand-logo" src="/sarki-logo.jpg" alt=""></span>
+                <span>SARKI</span>
+            </div>
+            <button id="admin-login-back" class="screen-back-button" type="button">Wallet</button>
+        </header>
+
+        <div class="screen-shell auth-shell">
+            <section class="auth-panel">
+                <p class="screen-kicker">Private access</p>
+                <h1 class="screen-title">Admin login</h1>
+                <p class="screen-description">Enter the admin password to continue.</p>
+                <form id="admin-login-form" class="auth-form">
+                    <label for="admin-password">Admin password</label>
+                    <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+                    <p id="admin-login-error" class="auth-error" role="alert" aria-live="polite"></p>
+                    <button id="admin-login-submit" class="auth-submit" type="submit">Continue</button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <main id="admin-page" class="app-screen" hidden>
+        <header class="app-header">
+            <div class="brand" aria-label="SARKI">
+                <span class="brand-mark" aria-hidden="true"><img class="brand-logo" src="/sarki-logo.jpg" alt=""></span>
+                <span>SARKI ADMIN</span>
+            </div>
+            <button id="admin-logout-button" class="screen-back-button" type="button">Wallet</button>
+        </header>
+
+        <div class="screen-shell admin-shell">
+            <p class="screen-kicker">Private control room</p>
+            <h1 id="admin-page-title" class="screen-title" tabindex="-1">Admin</h1>
+            <p class="screen-description">Manage SarkiData accounts and influencer access.</p>
+
+            <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+                <button id="admin-users-tab" class="admin-tab" type="button" role="tab" aria-selected="true" aria-controls="admin-users-panel">Users</button>
+                <button id="admin-influencers-tab" class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-influencers-panel">Influencers</button>
+            </div>
+
+            <section id="admin-users-panel" role="tabpanel" aria-labelledby="admin-users-tab">
+                <div class="admin-toolbar">
+                    <label class="visually-hidden" for="admin-user-search">Search users by phone</label>
+                    <input id="admin-user-search" class="admin-search" type="search" inputmode="tel" placeholder="Search phone number">
+                    <span id="admin-results-count" class="admin-results-count" aria-live="polite"></span>
+                </div>
+                <div class="admin-layout">
+                    <div>
+                        <div id="admin-user-list" class="admin-user-list" role="listbox" aria-label="SarkiData users">
+                            <p class="admin-empty-state">Loading users…</p>
+                        </div>
+                        <div class="admin-pagination">
+                            <span id="admin-page-indicator">Page 1</span>
+                            <button id="admin-users-previous" class="admin-secondary-button" type="button" disabled>Back</button>
+                            <button id="admin-users-next" class="admin-secondary-button" type="button" disabled>Next</button>
+                        </div>
+                    </div>
+
+                    <section id="admin-user-details" class="admin-user-details" aria-label="Selected user">
+                        <p id="admin-user-empty" class="admin-empty-state">Select a user to see their wallet and recent admin changes.</p>
+                        <div id="admin-user-detail" hidden>
+                            <div class="admin-user-heading">
+                                <div>
+                                    <h2 id="admin-detail-phone"></h2>
+                                    <p id="admin-detail-created"></p>
+                                </div>
+                                <button id="admin-user-detail-close" class="admin-secondary-button" type="button" aria-label="Close user details">Close</button>
+                            </div>
+                            <div class="admin-balance-summary">
+                                <span>Available balance</span>
+                                <strong id="admin-detail-balance">₦0.00</strong>
+                            </div>
+                            <form id="admin-balance-form" class="admin-balance-form">
+                                <label for="admin-balance-direction">Adjustment</label>
+                                <select id="admin-balance-direction" name="direction" required>
+                                    <option value="credit">Credit wallet</option>
+                                    <option value="debit">Debit wallet</option>
+                                </select>
+                                <label for="admin-balance-amount">Amount in naira</label>
+                                <input id="admin-balance-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 100 or 100.50" maxlength="14" required>
+                                <label for="admin-balance-reason">Reason for adjustment</label>
+                                <textarea id="admin-balance-reason" name="reason" maxlength="200" minlength="3" placeholder="Add a short audit note" required></textarea>
+                                <button id="admin-balance-submit" class="admin-primary-button" type="submit">Apply adjustment</button>
+                                <p id="admin-balance-status" class="admin-inline-status" role="status" aria-live="polite"></p>
+                            </form>
+                            <ul id="admin-user-adjustments" class="admin-adjustments" aria-label="Recent balance changes"></ul>
+                        </div>
+                    </section>
+                </div>
+            </section>
+
+            <section id="admin-influencers-panel" role="tabpanel" aria-labelledby="admin-influencers-tab" hidden>
+                <div class="admin-panel">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <h2>Influencer access</h2>
+                            <p>Create IDs for influencer sign-in and revoke access for linked accounts.</p>
+                        </div>
+                        <button id="admin-generate-invite" class="admin-primary-button" type="button">Generate ID</button>
+                    </div>
+                    <div id="admin-invite-result" class="admin-invite-result" role="status" aria-live="polite" hidden>
+                        <div>
+                            <span class="admin-small-note">Influencer invite ID</span>
+                            <div id="admin-invite-code" class="admin-invite-code"></div>
+                        </div>
+                        <button id="admin-copy-invite" class="admin-secondary-button" type="button">Copy</button>
+                    </div>
+                    <p id="admin-influencer-status" class="admin-inline-status" role="status" aria-live="polite"></p>
+                    <div id="admin-influencer-list" class="admin-influencer-list">
+                        <p class="admin-empty-state">Loading influencer access…</p>
+                    </div>
+                </div>
+            </section>
         </div>
     </main>
 
@@ -3363,11 +3917,14 @@ input::placeholder, select::placeholder {
         const loginPage = document.getElementById('login-page');
         const signupPage = document.getElementById('signup-page');
         const walletPage = document.getElementById('wallet-page');
+        const adminLoginPage = document.getElementById('admin-login-page');
+        const adminPage = document.getElementById('admin-page');
         const plansPage = document.getElementById('plans-page');
         const purchasePage = document.getElementById('purchase-page');
-        const pages = [landingPage, loginPage, signupPage, walletPage, plansPage, purchasePage];
+        const pages = [landingPage, loginPage, signupPage, walletPage, adminLoginPage, adminPage, plansPage, purchasePage];
         const authConnectionStatus = document.getElementById('auth-connection-status');
         const landingLoginButton = document.getElementById('login-button');
+        const adminEntryTrigger = document.getElementById('admin-entry-trigger');
         const installCard = document.getElementById('install-card');
         const installOnboardingCue = document.getElementById('install-onboarding-cue');
         const installAppButton = document.getElementById('install-app-button');
@@ -3458,6 +4015,14 @@ input::placeholder, select::placeholder {
         let installProgressStartedAt = 0;
         let installProgressComplete = false;
         let installConfirmationTimer = null;
+        let adminEntryClickCount = 0;
+        let adminEntryWindowStartedAt = 0;
+        let adminEntryRequestPending = false;
+        let adminUserPage = 0;
+        let adminUserTotal = 0;
+        let selectedAdminUserId = null;
+        let adminSearchTimer = null;
+        let adminInviteCode = '';
 
         function displayPage(page, focusTarget, { historyMode = 'push' } = {}) {
             if (historyMode === 'push') {
@@ -3973,6 +4538,18 @@ input::placeholder, select::placeholder {
             }
         });
 
+        function showAdminLoginPage({ historyMode = 'push' } = {}) {
+            document.getElementById('admin-login-error').textContent = '';
+            document.getElementById('admin-password').value = '';
+            displayPage(adminLoginPage, document.getElementById('admin-password'), { historyMode });
+        }
+
+        function showAdminPage({ historyMode = 'push' } = {}) {
+            if (!currentUser) return showLoginPage({ historyMode });
+            displayPage(adminPage, document.getElementById('admin-page-title'), { historyMode });
+            void loadAdminUsers();
+        }
+
         function showWalletPage({ focus = true, historyMode = 'push' } = {}) {
             if (!currentUser) return showLoginPage({ historyMode });
             setDepositCardShowing(false);
@@ -4081,6 +4658,12 @@ input::placeholder, select::placeholder {
                 if (requestedPage === walletPage) {
                     return showWalletPage({ focus: false, historyMode: 'pop' });
                 }
+                if (requestedPage === adminLoginPage) {
+                    return showAdminLoginPage({ historyMode: 'pop' });
+                }
+                if (requestedPage === adminPage) {
+                    return showAdminPage({ historyMode: 'pop' });
+                }
                 if (requestedPage === plansPage) {
                     return showPlansPage({ historyMode: 'pop' });
                 }
@@ -4088,6 +4671,11 @@ input::placeholder, select::placeholder {
                     return showPurchasePage(undefined, { historyMode: 'pop' });
                 }
             } else {
+                if (requestedPage === adminLoginPage || requestedPage === adminPage) {
+                    return isLoginRequiredInBrowser()
+                        ? showLoginPage({ historyMode: 'pop' })
+                        : showLandingPage({ focus: false, historyMode: 'pop' });
+                }
                 if (requestedPage === walletPage || requestedPage === plansPage || requestedPage === purchasePage) {
                     return isLoginRequiredInBrowser()
                         ? showLoginPage({ historyMode: 'pop' })
@@ -4124,16 +4712,344 @@ input::placeholder, select::placeholder {
                 const error = new Error(payload?.error || 'The request could not be completed. Please try again.');
                 error.status = response.status;
                 error.code = payload?.code;
-                if (
-                    response.status === 401
-                    && path !== '/api/auth/login'
-                    && path !== '/api/auth/signup'
-                ) {
+                if (response.status === 401 && !path.startsWith('/api/admin/')) {
                     expireSession();
                 }
                 throw error;
             }
             return payload;
+        }
+
+        function formatAdminDate(value) {
+            const date = new Date(value);
+            return Number.isNaN(date.getTime())
+                ? ''
+                : date.toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        function formatSignedKobo(value) {
+            const amount = BigInt(value);
+            const sign = amount < 0n ? '−' : '+';
+            const absoluteAmount = amount < 0n ? -amount : amount;
+            return `${sign}${formatBalance(String(absoluteAmount))}`;
+        }
+
+        function clearAdminUserSelection() {
+            selectedAdminUserId = null;
+            document.getElementById('admin-user-empty').hidden = false;
+            document.getElementById('admin-user-detail').hidden = true;
+            document.querySelectorAll('.admin-user-row').forEach((row) => {
+                row.setAttribute('aria-selected', 'false');
+                row.setAttribute('aria-pressed', 'false');
+            });
+        }
+
+        function renderAdminUsers(users) {
+            const list = document.getElementById('admin-user-list');
+            list.replaceChildren();
+            if (!users.length) {
+                const empty = document.createElement('p');
+                empty.className = 'admin-empty-state';
+                empty.textContent = 'No users match that search.';
+                list.appendChild(empty);
+                return;
+            }
+
+            for (const user of users) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'admin-user-row';
+                button.dataset.adminUserId = user.id;
+                button.setAttribute('role', 'option');
+                button.setAttribute('aria-selected', String(user.id === selectedAdminUserId));
+                button.setAttribute('aria-pressed', String(user.id === selectedAdminUserId));
+
+                const copy = document.createElement('span');
+                copy.className = 'admin-user-row-copy';
+                const phone = document.createElement('strong');
+                phone.textContent = user.phone;
+                const created = document.createElement('small');
+                created.textContent = `Joined ${formatAdminDate(user.createdAt)}`;
+                copy.append(phone, created);
+
+                const balance = document.createElement('span');
+                balance.className = 'admin-user-row-balance';
+                balance.textContent = formatBalance(user.balanceKobo);
+                button.append(copy, balance);
+                list.appendChild(button);
+            }
+        }
+
+        function renderAdminUserDetails(result) {
+            document.getElementById('admin-user-empty').hidden = true;
+            document.getElementById('admin-user-detail').hidden = false;
+            document.getElementById('admin-detail-phone').textContent = result.user.phone;
+            document.getElementById('admin-detail-created').textContent =
+                `Joined ${formatAdminDate(result.user.createdAt)}`;
+            document.getElementById('admin-detail-balance').textContent =
+                formatBalance(result.user.balanceKobo);
+
+            const adjustments = document.getElementById('admin-user-adjustments');
+            adjustments.replaceChildren();
+            if (!result.adjustments.length) {
+                const empty = document.createElement('li');
+                empty.textContent = 'No admin balance changes yet.';
+                adjustments.appendChild(empty);
+                return;
+            }
+            for (const adjustment of result.adjustments) {
+                const item = document.createElement('li');
+                const amount = document.createElement('strong');
+                amount.textContent = formatSignedKobo(adjustment.amountKobo);
+                const reason = document.createElement('span');
+                reason.textContent = adjustment.reason;
+                const date = document.createElement('span');
+                date.textContent = formatAdminDate(adjustment.createdAt);
+                item.append(amount, reason, date);
+                adjustments.appendChild(item);
+            }
+        }
+
+        async function loadAdminUserDetails(userId) {
+            selectedAdminUserId = userId;
+            document.querySelectorAll('.admin-user-row').forEach((row) => {
+                const selected = row.dataset.adminUserId === userId;
+                row.setAttribute('aria-selected', String(selected));
+                row.setAttribute('aria-pressed', String(selected));
+            });
+            document.getElementById('admin-user-empty').hidden = true;
+            document.getElementById('admin-user-detail').hidden = false;
+            document.getElementById('admin-detail-phone').textContent = 'Loading user…';
+            document.getElementById('admin-detail-created').textContent = '';
+            document.getElementById('admin-detail-balance').textContent = '—';
+            document.getElementById('admin-user-adjustments').replaceChildren();
+            document.getElementById('admin-balance-status').textContent = '';
+
+            try {
+                const result = await requestJson(`/api/admin/users/${encodeURIComponent(userId)}`);
+                if (selectedAdminUserId !== userId) return;
+                renderAdminUserDetails(result);
+            } catch (error) {
+                if (error.status === 401) {
+                    showAdminLoginPage();
+                    return;
+                }
+                document.getElementById('admin-detail-phone').textContent =
+                    error.message || 'Could not load this user.';
+            }
+        }
+
+        async function loadAdminUsers() {
+            const list = document.getElementById('admin-user-list');
+            list.replaceChildren();
+            const loading = document.createElement('p');
+            loading.className = 'admin-empty-state';
+            loading.textContent = 'Loading users…';
+            list.appendChild(loading);
+
+            const search = document.getElementById('admin-user-search').value.trim();
+            const query = new URLSearchParams({
+                page: String(adminUserPage),
+                ...(search ? { search } : {}),
+            });
+            try {
+                const result = await requestJson(`/api/admin/users?${query.toString()}`);
+                adminUserTotal = result.total;
+                document.getElementById('admin-results-count').textContent =
+                    `${result.total.toLocaleString('en-NG')} users`;
+                const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
+                document.getElementById('admin-page-indicator').textContent =
+                    `Page ${result.page + 1} of ${totalPages}`;
+                document.getElementById('admin-users-previous').disabled = result.page <= 0;
+                document.getElementById('admin-users-next').disabled =
+                    (result.page + 1) * result.pageSize >= result.total;
+                renderAdminUsers(result.users);
+
+                if (selectedAdminUserId && result.users.some((user) => user.id === selectedAdminUserId)) {
+                    await loadAdminUserDetails(selectedAdminUserId);
+                } else if (selectedAdminUserId) {
+                    clearAdminUserSelection();
+                }
+            } catch (error) {
+                list.replaceChildren();
+                const failed = document.createElement('p');
+                failed.className = 'admin-empty-state';
+                failed.textContent = error.status === 401
+                    ? 'Your admin session expired. Please enter the password again.'
+                    : (error.message || 'Could not load users.');
+                list.appendChild(failed);
+                if (error.status === 401) showAdminLoginPage();
+            }
+        }
+
+        async function loadAdminInfluencers() {
+            const list = document.getElementById('admin-influencer-list');
+            list.replaceChildren();
+            const loading = document.createElement('p');
+            loading.className = 'admin-empty-state';
+            loading.textContent = 'Loading influencer access…';
+            list.appendChild(loading);
+            try {
+                const result = await requestJson('/api/admin/influencers');
+                list.replaceChildren();
+                if (!result.influencers.length) {
+                    const empty = document.createElement('p');
+                    empty.className = 'admin-empty-state';
+                    empty.textContent = 'No influencer accounts have signed in yet. Generate a one-time ID to invite someone.';
+                    list.appendChild(empty);
+                    return;
+                }
+                for (const influencer of result.influencers) {
+                    const row = document.createElement('div');
+                    row.className = 'admin-influencer-row';
+                    const copy = document.createElement('span');
+                    copy.className = 'admin-influencer-copy';
+                    const phone = document.createElement('strong');
+                    phone.textContent = influencer.phone;
+                    const details = document.createElement('small');
+                    details.textContent = influencer.active
+                        ? `Active · added ${formatAdminDate(influencer.createdAt)}`
+                        : `Revoked · ${formatAdminDate(influencer.revokedAt)}`;
+                    copy.append(phone, details);
+                    row.appendChild(copy);
+                    if (influencer.active) {
+                        const revoke = document.createElement('button');
+                        revoke.type = 'button';
+                        revoke.className = 'admin-danger-button';
+                        revoke.textContent = 'Revoke';
+                        revoke.dataset.revokeInfluencer = influencer.userId;
+                        row.appendChild(revoke);
+                    }
+                    list.appendChild(row);
+                }
+            } catch (error) {
+                list.replaceChildren();
+                const failed = document.createElement('p');
+                failed.className = 'admin-empty-state';
+                failed.textContent = error.message || 'Could not load influencer access.';
+                list.appendChild(failed);
+                if (error.status === 401) showAdminLoginPage();
+            }
+        }
+
+        function selectAdminTab(tabName) {
+            const usersSelected = tabName === 'users';
+            document.getElementById('admin-users-tab').setAttribute('aria-selected', String(usersSelected));
+            document.getElementById('admin-influencers-tab').setAttribute('aria-selected', String(!usersSelected));
+            document.getElementById('admin-users-panel').hidden = !usersSelected;
+            document.getElementById('admin-influencers-panel').hidden = usersSelected;
+            if (!usersSelected) void loadAdminInfluencers();
+        }
+
+        function parseNairaToKobo(value) {
+            const match = /^(0|[1-9]\d{0,17})(?:\.(\d{1,2}))?$/.exec(value.trim());
+            if (!match) return null;
+            const naira = BigInt(match[1]);
+            const kobo = BigInt((match[2] || '').padEnd(2, '0') || '0');
+            const amount = naira * 100n + kobo;
+            return amount > 0n && amount <= 99999999999999999999n
+                ? String(amount)
+                : null;
+        }
+
+        async function applyAdminBalanceAdjustment(event) {
+            event.preventDefault();
+            if (!selectedAdminUserId) return;
+            const form = event.currentTarget;
+            if (!form.reportValidity()) return;
+            const amountKobo = parseNairaToKobo(document.getElementById('admin-balance-amount').value);
+            const status = document.getElementById('admin-balance-status');
+            if (!amountKobo) {
+                status.textContent = 'Enter a positive amount with up to two decimal places.';
+                return;
+            }
+
+            const submit = document.getElementById('admin-balance-submit');
+            submit.disabled = true;
+            status.textContent = 'Saving the balance change…';
+            try {
+                await requestJson('/api/admin/users/balance', {
+                    method: 'POST',
+                    body: {
+                        userId: selectedAdminUserId,
+                        direction: document.getElementById('admin-balance-direction').value,
+                        amountKobo,
+                        reason: document.getElementById('admin-balance-reason').value.trim(),
+                    },
+                });
+                document.getElementById('admin-balance-amount').value = '';
+                document.getElementById('admin-balance-reason').value = '';
+                status.textContent = 'Wallet updated and the change was recorded.';
+                await loadAdminUsers();
+            } catch (error) {
+                status.textContent = error.message || 'Could not update this wallet.';
+                if (error.status === 401) showAdminLoginPage();
+            } finally {
+                submit.disabled = false;
+            }
+        }
+
+        async function generateAdminInvite() {
+            const button = document.getElementById('admin-generate-invite');
+            const status = document.getElementById('admin-influencer-status');
+            button.disabled = true;
+            status.textContent = 'Generating a one-time ID…';
+            try {
+                const result = await requestJson('/api/admin/influencer-invites', {
+                    method: 'POST',
+                    body: {},
+                });
+                adminInviteCode = result.inviteCode;
+                document.getElementById('admin-invite-code').textContent = adminInviteCode;
+                document.getElementById('admin-invite-result').hidden = false;
+                status.textContent = 'Copy this ID now. Single-use sign-in will be enabled in the next step.';
+            } catch (error) {
+                status.textContent = error.message || 'Could not generate an ID.';
+                if (error.status === 401) showAdminLoginPage();
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function copyAdminInvite() {
+            if (!adminInviteCode) return;
+            try {
+                if (!navigator.clipboard || !window.isSecureContext) {
+                    throw new Error('Clipboard unavailable');
+                }
+                await navigator.clipboard.writeText(adminInviteCode);
+                document.getElementById('admin-influencer-status').textContent = 'ID copied.';
+            } catch {
+                const helper = document.createElement('textarea');
+                helper.value = adminInviteCode;
+                helper.setAttribute('readonly', '');
+                helper.style.position = 'fixed';
+                helper.style.opacity = '0';
+                document.body.appendChild(helper);
+                helper.select();
+                const copied = document.execCommand('copy');
+                helper.remove();
+                document.getElementById('admin-influencer-status').textContent =
+                    copied ? 'ID copied.' : 'Select and copy the ID manually.';
+            }
+        }
+
+        async function revokeAdminInfluencer(userId, button) {
+            if (!window.confirm('Revoke influencer access for this account?')) return;
+            button.disabled = true;
+            try {
+                await requestJson(`/api/admin/influencers/${encodeURIComponent(userId)}/revoke`, {
+                    method: 'POST',
+                    body: {},
+                });
+                document.getElementById('admin-influencer-status').textContent = 'Influencer access revoked.';
+                await loadAdminInfluencers();
+            } catch (error) {
+                button.disabled = false;
+                document.getElementById('admin-influencer-status').textContent =
+                    error.message || 'Could not revoke access.';
+                if (error.status === 401) showAdminLoginPage();
+            }
         }
 
         function scheduleSessionExpiry() {
@@ -4766,6 +5682,27 @@ input::placeholder, select::placeholder {
 
         const openAccount = () => currentUser ? showWalletPage() : showLoginPage();
         landingLoginButton.addEventListener('click', openAccount);
+        adminEntryTrigger.addEventListener('click', async () => {
+            const now = performance.now();
+            if (!adminEntryWindowStartedAt || now - adminEntryWindowStartedAt > 5000) {
+                adminEntryWindowStartedAt = now;
+                adminEntryClickCount = 0;
+            }
+            adminEntryClickCount += 1;
+            if (adminEntryClickCount < 7 || adminEntryRequestPending) return;
+
+            adminEntryClickCount = 0;
+            adminEntryWindowStartedAt = 0;
+            adminEntryRequestPending = true;
+            try {
+                await requestJson('/api/admin/access', { method: 'POST', body: {} });
+                showAdminLoginPage();
+            } catch {
+                // Only the configured admin account receives the password screen.
+            } finally {
+                adminEntryRequestPending = false;
+            }
+        });
         installAppButton.addEventListener('click', () => { void installSarki(); });
         document.getElementById('open-signup').addEventListener('click', showSignupPage);
         document.getElementById('open-login').addEventListener('click', showLoginPage);
@@ -4780,8 +5717,73 @@ input::placeholder, select::placeholder {
         document.getElementById('login-form').addEventListener('submit', (event) => {
             submitAuthForm(event, event.currentTarget, '/api/auth/login', document.getElementById('login-error'));
         });
+        document.getElementById('admin-login-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            if (!form.reportValidity()) return;
+            const error = document.getElementById('admin-login-error');
+            const submit = document.getElementById('admin-login-submit');
+            const password = document.getElementById('admin-password').value;
+            error.textContent = '';
+            submit.disabled = true;
+            try {
+                await requestJson('/api/admin/login', {
+                    method: 'POST',
+                    body: { password },
+                });
+                document.getElementById('admin-password').value = '';
+                adminUserPage = 0;
+                showAdminPage();
+            } catch (failure) {
+                error.textContent = failure.message || 'Could not verify admin access.';
+            } finally {
+                document.getElementById('admin-password').value = '';
+                submit.disabled = false;
+            }
+        });
         document.getElementById('signup-form').addEventListener('submit', (event) => {
             submitAuthForm(event, event.currentTarget, '/api/auth/signup', document.getElementById('signup-error'));
+        });
+        document.getElementById('admin-login-back').addEventListener('click', () => showWalletPage());
+        document.getElementById('admin-logout-button').addEventListener('click', async () => {
+            try {
+                await requestJson('/api/admin/logout', { method: 'POST', body: {} });
+            } catch {
+                // Return to the wallet even if an expired admin session cannot be cleared server-side.
+            }
+            showWalletPage();
+        });
+        document.getElementById('admin-users-tab').addEventListener('click', () => selectAdminTab('users'));
+        document.getElementById('admin-influencers-tab').addEventListener('click', () => selectAdminTab('influencers'));
+        document.getElementById('admin-user-search').addEventListener('input', () => {
+            window.clearTimeout(adminSearchTimer);
+            adminSearchTimer = window.setTimeout(() => {
+                adminUserPage = 0;
+                clearAdminUserSelection();
+                void loadAdminUsers();
+            }, 240);
+        });
+        document.getElementById('admin-user-list').addEventListener('click', (event) => {
+            const row = event.target.closest('[data-admin-user-id]');
+            if (row) void loadAdminUserDetails(row.dataset.adminUserId);
+        });
+        document.getElementById('admin-user-detail-close').addEventListener('click', clearAdminUserSelection);
+        document.getElementById('admin-users-previous').addEventListener('click', () => {
+            if (adminUserPage <= 0) return;
+            adminUserPage -= 1;
+            void loadAdminUsers();
+        });
+        document.getElementById('admin-users-next').addEventListener('click', () => {
+            if ((adminUserPage + 1) * 25 >= adminUserTotal) return;
+            adminUserPage += 1;
+            void loadAdminUsers();
+        });
+        document.getElementById('admin-balance-form').addEventListener('submit', applyAdminBalanceAdjustment);
+        document.getElementById('admin-generate-invite').addEventListener('click', generateAdminInvite);
+        document.getElementById('admin-copy-invite').addEventListener('click', copyAdminInvite);
+        document.getElementById('admin-influencer-list').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-revoke-influencer]');
+            if (button) void revokeAdminInfluencer(button.dataset.revokeInfluencer, button);
         });
         document.getElementById('data-button').addEventListener('click', showPlansPage);
         depositButton.addEventListener('click', () => {

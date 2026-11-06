@@ -15,6 +15,7 @@ const scrypt = promisify(scryptCallback);
 const PORT = Number(process.env.PORT || 3000);
 const HOST = "0.0.0.0";
 const COOKIE_NAME = "sarki_session";
+const ADMIN_COOKIE_NAME = "sarki_admin_session";
 const SESSION_IDLE_TIMEOUT_MINUTES = 5;
 const SESSION_EXPIRATION_EXPRESSION = `DATE_ADD(CURRENT_TIMESTAMP, INTERVAL ${SESSION_IDLE_TIMEOUT_MINUTES} MINUTE)`;
 const PASSWORD_OPTIONS = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
@@ -28,6 +29,7 @@ const MAX_REQUEST_BYTES = 16 * 1024;
 const appDirectory = dirname(fileURLToPath(import.meta.url));
 const landingPagePath = resolve(appDirectory, "index.html");
 const sarkiLogoPath = resolve(appDirectory, "sarki-logo.jpg");
+const adminSchemaPath = resolve(appDirectory, "admin-schema.sql");
 const pwaStaticAssets = new Map([
     ["/manifest.webmanifest", {
         path: resolve(appDirectory, "manifest.webmanifest"),
@@ -138,6 +140,35 @@ function readSessionToken(request) {
 
     const token = cookie.slice(COOKIE_NAME.length + 1);
     return /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
+}
+
+function readAdminSessionToken(request) {
+    const cookieHeader = request.headers.cookie;
+    if (typeof cookieHeader !== "string") return null;
+    const cookie = cookieHeader
+        .split(";")
+        .map((part) => part.trim())
+        .find((part) => part.startsWith(`${ADMIN_COOKIE_NAME}=`));
+    if (!cookie) return null;
+
+    const token = cookie.slice(ADMIN_COOKIE_NAME.length + 1);
+    return /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
+}
+
+function setAdminSessionCookie(request, response, token) {
+    const secure = secureCookie(request) ? "; Secure" : "";
+    response.setHeader(
+        "Set-Cookie",
+        `${ADMIN_COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=Strict${secure}`,
+    );
+}
+
+function clearAdminSessionCookie(request, response) {
+    const secure = secureCookie(request) ? "; Secure" : "";
+    response.setHeader(
+        "Set-Cookie",
+        `${ADMIN_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure}`,
+    );
 }
 
 function hashSessionToken(token) {
@@ -694,6 +725,295 @@ async function requireAccount(request) {
     return account;
 }
 
+function isAdminAccount(account) {
+    const configuredPhone = process.env.SARKI_ADMIN_PHONE?.trim();
+    if (!configuredPhone || !account?.phone_e164) return false;
+    try {
+        return normalizePhone(configuredPhone) === account.phone_e164;
+    } catch {
+        return false;
+    }
+}
+
+async function requireAdmin(request) {
+    const account = await requireAccount(request);
+    if (!isAdminAccount(account)) throw new HttpError(404, "Admin page not found.");
+
+    const token = readAdminSessionToken(request);
+    if (!token) throw new HttpError(401, "Enter the admin password to continue.");
+    const [rows] = await getPool().execute(
+        `UPDATE sarki_admin_sessions
+         SET expires_at = ${SESSION_EXPIRATION_EXPRESSION}
+         WHERE token_hash = ? AND user_id = ? AND expires_at > CURRENT_TIMESTAMP
+         RETURNING user_id`,
+        [hashSessionToken(token), account.id],
+    );
+    if (!rows.length) throw new HttpError(401, "Your admin session expired. Enter the password again.");
+    return account;
+}
+
+async function adminAccess(request, response) {
+    enforceIpRateLimit(request);
+    requireSameOrigin(request);
+    const account = await requireAccount(request);
+    if (!isAdminAccount(account)) throw new HttpError(404, "Admin page not found.");
+    return sendJson(response, 200, { allowed: true });
+}
+
+async function adminLogin(request, response) {
+    enforceIpRateLimit(request);
+    requireSameOrigin(request);
+    const account = await requireAccount(request);
+    if (!isAdminAccount(account)) throw new HttpError(404, "Admin page not found.");
+
+    const expectedPassword = process.env.SARKI_ADMIN_PASSWORD;
+    if (!expectedPassword) {
+        throw new HttpError(503, "Admin access is not configured.");
+    }
+
+    consumeRateLimit(`admin-password:${account.id}`, 5);
+    const body = await readJsonBody(request);
+    const suppliedPassword = typeof body.password === "string" && body.password.length <= 256
+        ? body.password
+        : "";
+    const expectedHash = createHash("sha256").update(expectedPassword).digest();
+    const suppliedHash = createHash("sha256").update(suppliedPassword).digest();
+    if (!timingSafeEqual(suppliedHash, expectedHash)) {
+        throw new HttpError(401, "The admin password is incorrect.");
+    }
+
+    authRateLimits.delete(`admin-password:${account.id}`);
+    const token = randomBytes(32).toString("base64url");
+    const tokenHash = hashSessionToken(token);
+    await getPool().execute(
+        `DELETE FROM sarki_admin_sessions
+         WHERE user_id = ? OR expires_at <= CURRENT_TIMESTAMP`,
+        [account.id],
+    );
+    await getPool().execute(
+        `INSERT INTO sarki_admin_sessions (token_hash, user_id, expires_at)
+         VALUES (?, ?, ${SESSION_EXPIRATION_EXPRESSION})`,
+        [tokenHash, account.id],
+    );
+    setAdminSessionCookie(request, response, token);
+    return sendJson(response, 200, { authenticated: true });
+}
+
+async function adminLogout(request, response) {
+    requireSameOrigin(request);
+    const token = readAdminSessionToken(request);
+    if (token) {
+        await getPool().execute(
+            "DELETE FROM sarki_admin_sessions WHERE token_hash = ?",
+            [hashSessionToken(token)],
+        );
+    }
+    clearAdminSessionCookie(request, response);
+    return sendJson(response, 200, { authenticated: false });
+}
+
+async function listAdminUsers(request, response) {
+    await requireAdmin(request);
+    const url = new URL(request.url || "/", "http://localhost");
+    const search = (url.searchParams.get("search") || "").trim().slice(0, 40);
+    const requestedPage = Number.parseInt(url.searchParams.get("page") || "0", 10);
+    const page = Number.isFinite(requestedPage) ? Math.max(0, Math.min(requestedPage, 10000)) : 0;
+    const pageSize = 25;
+    const where = search ? "WHERE POSITION(LOWER(?) IN LOWER(u.phone_e164)) > 0" : "";
+    const searchValues = search ? [search] : [];
+    const [countRows] = await getPool().execute(
+        `SELECT COUNT(*)::text AS total
+         FROM sarki_users AS u
+         ${where}`,
+        searchValues,
+    );
+    const [rows] = await getPool().execute(
+        `SELECT u.id, u.phone_e164, u.created_at, w.balance_kobo::text AS balance_kobo
+         FROM sarki_users AS u
+         JOIN sarki_wallets AS w ON w.user_id = u.id
+         ${where}
+         ORDER BY u.created_at DESC, u.id ASC
+         LIMIT ? OFFSET ?`,
+        [...searchValues, pageSize, page * pageSize],
+    );
+    return sendJson(response, 200, {
+        users: rows.map((row) => ({
+            id: row.id,
+            phone: row.phone_e164,
+            balanceKobo: String(row.balance_kobo),
+            createdAt: row.created_at,
+        })),
+        total: Number(countRows[0]?.total || 0),
+        page,
+        pageSize,
+    });
+}
+
+async function getAdminUser(request, response, userId) {
+    await requireAdmin(request);
+    const [rows] = await getPool().execute(
+        `SELECT u.id, u.phone_e164, u.created_at, w.balance_kobo::text AS balance_kobo
+         FROM sarki_users AS u
+         JOIN sarki_wallets AS w ON w.user_id = u.id
+         WHERE u.id = ?`,
+        [userId],
+    );
+    const user = rows[0];
+    if (!user) throw new HttpError(404, "User not found.");
+    const [adjustments] = await getPool().execute(
+        `SELECT amount_kobo::text AS amount_kobo,
+                balance_before_kobo::text AS balance_before_kobo,
+                balance_after_kobo::text AS balance_after_kobo,
+                reason,
+                created_at
+         FROM sarki_admin_balance_adjustments
+         WHERE target_user_id = ?
+         ORDER BY created_at DESC
+         LIMIT 10`,
+        [userId],
+    );
+    return sendJson(response, 200, {
+        user: {
+            id: user.id,
+            phone: user.phone_e164,
+            balanceKobo: String(user.balance_kobo),
+            createdAt: user.created_at,
+        },
+        adjustments: adjustments.map((row) => ({
+            amountKobo: String(row.amount_kobo),
+            balanceBeforeKobo: String(row.balance_before_kobo),
+            balanceAfterKobo: String(row.balance_after_kobo),
+            reason: row.reason,
+            createdAt: row.created_at,
+        })),
+    });
+}
+
+async function adjustAdminUserBalance(request, response) {
+    requireSameOrigin(request);
+    const admin = await requireAdmin(request);
+    const body = await readJsonBody(request);
+    const userId = typeof body.userId === "string" ? body.userId : "";
+    const direction = body.direction;
+    const amountText = typeof body.amountKobo === "string" ? body.amountKobo : "";
+    const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+    if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+        throw new HttpError(400, "Select a valid user.");
+    }
+    if (direction !== "credit" && direction !== "debit") {
+        throw new HttpError(400, "Choose whether to credit or debit the wallet.");
+    }
+    if (!/^\d{1,20}$/.test(amountText)) {
+        throw new HttpError(400, "Enter a valid adjustment amount.");
+    }
+    const amount = BigInt(amountText);
+    if (amount <= 0n || amount > 99999999999999999999n) {
+        throw new HttpError(400, "The adjustment amount is outside the allowed range.");
+    }
+    if (reason.length < 3 || reason.length > 200) {
+        throw new HttpError(400, "Add a reason between 3 and 200 characters.");
+    }
+
+    const signedAmount = direction === "credit" ? amount : -amount;
+    const connection = await getPool().getConnection();
+    try {
+        await connection.beginTransaction();
+        const [rows] = await connection.execute(
+            `SELECT balance_kobo::text AS balance_kobo
+             FROM sarki_wallets
+             WHERE user_id = ?
+             FOR UPDATE`,
+            [userId],
+        );
+        if (!rows.length) throw new HttpError(404, "User wallet not found.");
+
+        const previousBalance = BigInt(rows[0].balance_kobo);
+        const nextBalance = previousBalance + signedAmount;
+        if (nextBalance < 0n) {
+            throw new HttpError(400, "This debit would make the wallet balance negative.");
+        }
+        if (nextBalance > 99999999999999999999n) {
+            throw new HttpError(400, "The resulting balance is outside the allowed range.");
+        }
+
+        await connection.execute(
+            "UPDATE sarki_wallets SET balance_kobo = ? WHERE user_id = ?",
+            [String(nextBalance), userId],
+        );
+        await connection.execute(
+            `INSERT INTO sarki_admin_balance_adjustments
+                (id, admin_user_id, target_user_id, amount_kobo,
+                 balance_before_kobo, balance_after_kobo, reason)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [
+                randomUUID(),
+                admin.id,
+                userId,
+                String(signedAmount),
+                String(previousBalance),
+                String(nextBalance),
+                reason,
+            ],
+        );
+        await connection.commit();
+        return sendJson(response, 200, {
+            userId,
+            balanceKobo: String(nextBalance),
+            adjustmentKobo: String(signedAmount),
+        });
+    } catch (error) {
+        await connection.rollback().catch(() => {});
+        throw error;
+    } finally {
+        connection.release();
+    }
+}
+
+async function listAdminInfluencers(request, response) {
+    await requireAdmin(request);
+    const [rows] = await getPool().execute(
+        `SELECT i.user_id, u.phone_e164, i.created_at, i.revoked_at
+         FROM sarki_influencers AS i
+         JOIN sarki_users AS u ON u.id = i.user_id
+         ORDER BY (i.revoked_at IS NULL) DESC, i.created_at DESC`,
+    );
+    return sendJson(response, 200, {
+        influencers: rows.map((row) => ({
+            userId: row.user_id,
+            phone: row.phone_e164,
+            createdAt: row.created_at,
+            revokedAt: row.revoked_at,
+            active: !row.revoked_at,
+        })),
+    });
+}
+
+async function generateAdminInfluencerInvite(request, response) {
+    requireSameOrigin(request);
+    const admin = await requireAdmin(request);
+    const inviteCode = randomBytes(12).toString("hex").toUpperCase();
+    await getPool().execute(
+        `INSERT INTO sarki_influencer_invites (id, code_hash, created_by_admin_id)
+         VALUES (?, ?, ?)`,
+        [randomUUID(), hashSessionToken(inviteCode), admin.id],
+    );
+    return sendJson(response, 201, { inviteCode });
+}
+
+async function revokeAdminInfluencer(request, response, userId) {
+    requireSameOrigin(request);
+    await requireAdmin(request);
+    const [rows] = await getPool().execute(
+        `UPDATE sarki_influencers
+         SET revoked_at = CURRENT_TIMESTAMP
+         WHERE user_id = ? AND revoked_at IS NULL
+         RETURNING user_id`,
+        [userId],
+    );
+    if (!rows.length) throw new HttpError(404, "Active influencer access not found.");
+    return sendJson(response, 200, { revoked: true, userId });
+}
+
 async function refreshSession(request, response) {
     requireSameOrigin(request);
     await requireAccount(request);
@@ -758,6 +1078,44 @@ async function handleApi(request, response, pathname) {
 
     if (pathname === "/api/auth/login" && request.method === "POST") {
         return login(request, response);
+    }
+
+    if (pathname === "/api/admin/access" && request.method === "POST") {
+        return adminAccess(request, response);
+    }
+
+    if (pathname === "/api/admin/login" && request.method === "POST") {
+        return adminLogin(request, response);
+    }
+
+    if (pathname === "/api/admin/logout" && request.method === "POST") {
+        return adminLogout(request, response);
+    }
+
+    if (pathname === "/api/admin/users" && request.method === "GET") {
+        return listAdminUsers(request, response);
+    }
+
+    if (pathname === "/api/admin/users/balance" && request.method === "POST") {
+        return adjustAdminUserBalance(request, response);
+    }
+
+    const adminUserMatch = pathname.match(/^\/api\/admin\/users\/([0-9a-f-]{36})$/i);
+    if (adminUserMatch && request.method === "GET") {
+        return getAdminUser(request, response, adminUserMatch[1]);
+    }
+
+    if (pathname === "/api/admin/influencers" && request.method === "GET") {
+        return listAdminInfluencers(request, response);
+    }
+
+    if (pathname === "/api/admin/influencer-invites" && request.method === "POST") {
+        return generateAdminInfluencerInvite(request, response);
+    }
+
+    const adminInfluencerMatch = pathname.match(/^\/api\/admin\/influencers\/([0-9a-f-]{36})\/revoke$/i);
+    if (adminInfluencerMatch && request.method === "POST") {
+        return revokeAdminInfluencer(request, response, adminInfluencerMatch[1]);
     }
 
     if (pathname === "/api/data/orders" && request.method === "GET") {
@@ -842,6 +1200,17 @@ const server = createServer(async (request, response) => {
     }
 });
 
+async function ensureAdminSchema() {
+    const schema = await readFile(adminSchemaPath, "utf8");
+    const statements = schema
+        .split(";")
+        .map((statement) => statement.trim())
+        .filter(Boolean);
+    for (const statement of statements) {
+        await getPool().execute(statement);
+    }
+}
+
 server.on("error", (error) => {
     console.error("SARKI server error:", error.message);
     process.exitCode = 1;
@@ -850,6 +1219,7 @@ server.on("error", (error) => {
 async function start() {
     if (pool) {
         await pool.execute("SELECT 1");
+        await ensureAdminSchema();
     } else {
         console.warn("MySQL is not configured; account services will return an error until it is.");
     }
