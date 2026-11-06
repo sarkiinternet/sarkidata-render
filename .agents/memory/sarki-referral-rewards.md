@@ -3,8 +3,8 @@ name: Influencer referral rewards
 description: SarkiData's user-defined wallet credits for purchases made by referred accounts.
 ---
 
-The referring influencer receives ₦8 in wallet credit for each bundle purchased by an account registered with their referral code. For a TikTok bundle purchase, the reward is ₦26.2 instead.
+Accounts that register with an influencer’s referral code are attributed to that influencer. Credit ₦8 for each confirmed bundle purchase, or ₦26.2 for a confirmed TikTok bundle purchase. Do not reward pending or failed orders.
 
-**Why:** the user stated these are the planned referral reward amounts.
+**Why:** the user specified the reward amounts and tied them to purchases by referred accounts; paying only after provider confirmation avoids rewarding failed or unresolved orders.
 
-**How to apply:** use these amounts when implementing referral-code attribution and wallet-credit logic.
+**How to apply:** preserve signup attribution and apply the reward atomically with confirmed order settlement.

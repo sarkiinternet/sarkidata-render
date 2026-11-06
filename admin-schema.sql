@@ -38,14 +38,46 @@ CREATE TABLE IF NOT EXISTS sarki_influencers (
     revoked_at TIMESTAMPTZ
 );
 
+CREATE TABLE IF NOT EXISTS sarki_influencer_referral_codes (
+    influencer_user_id CHAR(36) PRIMARY KEY REFERENCES sarki_influencers (user_id) ON DELETE CASCADE,
+    referral_code CHAR(16) NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sarki_referrals (
+    referred_user_id CHAR(36) PRIMARY KEY REFERENCES sarki_users (id) ON DELETE CASCADE,
+    influencer_user_id CHAR(36) NOT NULL REFERENCES sarki_influencers (user_id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (referred_user_id <> influencer_user_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sarki_referrals_influencer
+    ON sarki_referrals (influencer_user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS sarki_influencer_earnings (
+    order_id CHAR(36) PRIMARY KEY REFERENCES sarki_data_orders (id) ON DELETE CASCADE,
+    influencer_user_id CHAR(36) NOT NULL REFERENCES sarki_influencers (user_id) ON DELETE CASCADE,
+    amount_kobo NUMERIC(20, 0) NOT NULL CHECK (amount_kobo > 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_sarki_influencer_earnings_user
+    ON sarki_influencer_earnings (influencer_user_id, created_at DESC);
+
 ALTER TABLE sarki_admin_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sarki_admin_balance_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sarki_influencer_invites ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sarki_influencers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sarki_influencer_referral_codes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sarki_referrals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sarki_influencer_earnings ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL PRIVILEGES ON TABLE
     sarki_admin_sessions,
     sarki_admin_balance_adjustments,
     sarki_influencer_invites,
-    sarki_influencers
+    sarki_influencers,
+    sarki_influencer_referral_codes,
+    sarki_referrals,
+    sarki_influencer_earnings
 FROM PUBLIC, anon, authenticated;

@@ -446,7 +446,7 @@ async function updateOrderStatus(pool, orderId, status, reference = null) {
         transactionOpen = true;
 
         const [orderRows] = await connection.execute(
-            `SELECT user_id, amount_kobo, status
+            `SELECT user_id, amount_kobo, plan_id, status
              FROM sarki_data_orders
              WHERE id = ?
              FOR UPDATE`,
@@ -469,6 +469,32 @@ async function updateOrderStatus(pool, orderId, status, reference = null) {
                  WHERE id = ?`,
                 [status, reference, orderId],
             );
+
+            if (status === "successful") {
+                const [referralRows] = await connection.execute(
+                    `SELECT r.influencer_user_id
+                     FROM sarki_referrals AS r
+                     JOIN sarki_influencers AS i ON i.user_id = r.influencer_user_id
+                     WHERE r.referred_user_id = ? AND i.revoked_at IS NULL
+                     FOR UPDATE OF i`,
+                    [order.user_id],
+                );
+                if (referralRows.length) {
+                    const rewardKobo = Number(order.plan_id) === 609 ? "2620" : "800";
+                    const influencerUserId = referralRows[0].influencer_user_id;
+                    await connection.execute(
+                        `INSERT INTO sarki_influencer_earnings (order_id, influencer_user_id, amount_kobo)
+                         VALUES (?, ?, ?)`,
+                        [orderId, influencerUserId, rewardKobo],
+                    );
+                    await connection.execute(
+                        `UPDATE sarki_wallets
+                         SET balance_kobo = balance_kobo + ?
+                         WHERE user_id = ?`,
+                        [rewardKobo, influencerUserId],
+                    );
+                }
+            }
         }
 
         const [walletRows] = await connection.execute(
