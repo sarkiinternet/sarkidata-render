@@ -2516,6 +2516,224 @@ input::placeholder, select::placeholder {
             margin-top: 24px;
         }
 
+        .influencer-access-card {
+            margin-top: 18px;
+            padding: 17px;
+            border: 1px solid rgba(24, 59, 43, 0.11);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.86);
+            box-shadow: 0 12px 30px rgba(24, 59, 43, 0.06);
+        }
+
+        .influencer-access-heading,
+        .influencer-detail-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .influencer-access-heading h2,
+        .influencer-detail-heading h3 {
+            margin: 0;
+            color: var(--ink);
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .influencer-access-card .influencer-kicker {
+            margin: 0 0 5px;
+        }
+
+        .influencer-access-badge {
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: #eff8e5;
+            color: #426b2c;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .influencer-access-copy,
+        .influencer-detail-copy {
+            margin: 8px 0 13px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .influencer-login-button,
+        .influencer-submit-button,
+        .influencer-mode-button,
+        .influencer-detail-back {
+            min-height: 42px;
+            border: 0;
+            border-radius: 12px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+        }
+
+        .influencer-login-button,
+        .influencer-submit-button {
+            padding: 0 16px;
+            background: #183b2b;
+            color: #fff;
+        }
+
+        .influencer-login-button:hover,
+        .influencer-submit-button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            background: #24553d;
+        }
+
+        .influencer-login-button span {
+            display: inline-block;
+            margin-left: 5px;
+            color: #b6f36a;
+            transition: transform 180ms ease;
+        }
+
+        .influencer-login-button:hover span {
+            transform: translateX(3px);
+        }
+
+        .influencer-invite-form {
+            display: grid;
+            gap: 9px;
+            margin-top: 12px;
+            animation: influencer-panel-in 220ms ease both;
+        }
+
+        .influencer-invite-form[hidden],
+        .influencer-login-prompt[hidden],
+        .influencer-active-view[hidden],
+        .influencer-revoked-view[hidden],
+        .influencer-detail[hidden] {
+            display: none;
+        }
+
+        .influencer-invite-form label {
+            color: #4c5b50;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .influencer-invite-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .influencer-invite-row input {
+            width: 100%;
+            min-width: 0;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #dce5da;
+            border-radius: 11px;
+            background: #fbfcf9;
+            color: var(--ink);
+            font: inherit;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .influencer-invite-row input:focus {
+            border-color: #83b957;
+            box-shadow: 0 0 0 3px rgba(131, 185, 87, 0.16);
+            outline: none;
+        }
+
+        .influencer-submit-button {
+            flex: 0 0 auto;
+        }
+
+        .influencer-submit-button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        .influencer-cancel-button {
+            justify-self: start;
+            min-height: 32px;
+            padding: 0 4px;
+            border: 0;
+            background: transparent;
+            color: #53675a;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .influencer-status {
+            min-height: 1.2em;
+            margin: 8px 0 0;
+            color: #53675a;
+            font-size: 11px;
+            line-height: 1.45;
+        }
+
+        .influencer-status:empty {
+            display: none;
+        }
+
+        .influencer-mode-actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 12px;
+        }
+
+        .influencer-mode-button {
+            flex: 1 1 0;
+            padding: 0 12px;
+            border: 1px solid #dce8d6;
+            background: #f1f8e9;
+            color: #183b2b;
+        }
+
+        .influencer-mode-button:hover {
+            transform: translateY(-1px);
+            background: #e6f3d7;
+        }
+
+        .influencer-detail {
+            margin-top: 13px;
+            padding: 13px;
+            border: 1px solid #e4ecdf;
+            border-radius: 13px;
+            background: #f8fbf5;
+            animation: influencer-panel-in 180ms ease both;
+        }
+
+        .influencer-detail-copy strong {
+            color: var(--ink);
+            font-size: 16px;
+        }
+
+        .influencer-detail-back {
+            min-height: 30px;
+            padding: 0 8px;
+            background: transparent;
+            color: #53675a;
+            font-size: 11px;
+        }
+
+        .influencer-detail-back:hover {
+            background: #edf4e8;
+        }
+
+        @keyframes influencer-panel-in {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .wallet-action,
         .screen-back-button,
         .deposit-toggle {
@@ -3678,6 +3896,67 @@ input::placeholder, select::placeholder {
                 </div>
             </section>
 
+            <section id="influencer-access-card" class="influencer-access-card" aria-labelledby="influencer-access-title">
+                <div class="influencer-access-heading">
+                    <div>
+                        <p class="screen-kicker influencer-kicker">Influencer tools</p>
+                        <h2 id="influencer-access-title">Your account</h2>
+                    </div>
+                    <span id="influencer-access-badge" class="influencer-access-badge" hidden>Active</span>
+                </div>
+
+                <div id="influencer-login-prompt" class="influencer-login-prompt" hidden>
+                    <p class="influencer-access-copy">Have an influencer invite ID? Connect it to this account.</p>
+                    <button id="influencer-login-button" class="influencer-login-button" type="button">
+                        Influencer login <span aria-hidden="true">→</span>
+                    </button>
+                </div>
+
+                <form id="influencer-invite-form" class="influencer-invite-form" hidden>
+                    <label for="influencer-invite-code">Influencer invite ID</label>
+                    <div class="influencer-invite-row">
+                        <input
+                            id="influencer-invite-code"
+                            name="inviteCode"
+                            type="text"
+                            inputmode="text"
+                            autocomplete="off"
+                            autocapitalize="characters"
+                            spellcheck="false"
+                            maxlength="24"
+                            pattern="[A-Fa-f0-9]{24}"
+                            placeholder="Enter your 24-character ID"
+                            required
+                        >
+                        <button id="influencer-submit-button" class="influencer-submit-button" type="submit">Continue</button>
+                    </div>
+                    <button id="influencer-cancel-button" class="influencer-cancel-button" type="button">Cancel</button>
+                    <p id="influencer-login-error" class="auth-error" role="alert" aria-live="polite"></p>
+                </form>
+
+                <div id="influencer-active-view" class="influencer-active-view" hidden>
+                    <p class="influencer-access-copy">Your influencer access is active.</p>
+                    <div class="influencer-mode-actions">
+                        <button id="influencer-balance-button" class="influencer-mode-button" type="button">Balance</button>
+                        <button id="influencer-under-me-button" class="influencer-mode-button" type="button">Under me</button>
+                    </div>
+                </div>
+
+                <div id="influencer-revoked-view" class="influencer-revoked-view" hidden>
+                    <p class="influencer-access-copy">Influencer access for this account is inactive. Contact support if you think this is a mistake.</p>
+                </div>
+
+                <div id="influencer-detail" class="influencer-detail" hidden>
+                    <div class="influencer-detail-heading">
+                        <h3 id="influencer-detail-title">Balance</h3>
+                        <button id="influencer-detail-back" class="influencer-detail-back" type="button">Back</button>
+                    </div>
+                    <p id="influencer-detail-copy" class="influencer-detail-copy"></p>
+                </div>
+
+                <p id="influencer-status" class="influencer-status" role="status" aria-live="polite"></p>
+            </section>
+
             <div class="wallet-actions">
                 <button id="data-button" class="wallet-action wallet-action-data" type="button">DATA <span aria-hidden="true">→</span></button>
                 <button id="deposit-button" class="wallet-action wallet-action-secondary deposit-toggle" type="button" aria-controls="wallet-card" aria-expanded="false">
@@ -4023,6 +4302,9 @@ input::placeholder, select::placeholder {
         let selectedAdminUserId = null;
         let adminSearchTimer = null;
         let adminInviteCode = '';
+        let influencerAccessStatus = 'loading';
+        let influencerInviteFormOpen = false;
+        let influencerDetailView = null;
 
         function displayPage(page, focusTarget, { historyMode = 'push' } = {}) {
             if (historyMode === 'push') {
@@ -4556,6 +4838,118 @@ input::placeholder, select::placeholder {
             document.getElementById('balance-amount').textContent = formatBalance(currentUser.balanceKobo);
             renderVirtualAccounts();
             displayPage(walletPage, focus ? document.getElementById('data-button') : null, { historyMode });
+            void loadInfluencerAccessStatus();
+        }
+
+        function renderInfluencerAccess() {
+            const isUnknown = influencerAccessStatus === 'none';
+            const isActive = influencerAccessStatus === 'active';
+            const isRevoked = influencerAccessStatus === 'revoked';
+            document.getElementById('influencer-login-prompt').hidden =
+                !isUnknown || influencerInviteFormOpen;
+            document.getElementById('influencer-invite-form').hidden =
+                !isUnknown || !influencerInviteFormOpen;
+            document.getElementById('influencer-active-view').hidden = !isActive;
+            document.getElementById('influencer-revoked-view').hidden = !isRevoked;
+            document.getElementById('influencer-detail').hidden =
+                !isActive || !influencerDetailView;
+            document.getElementById('influencer-access-badge').hidden = !isActive;
+        }
+
+        async function loadInfluencerAccessStatus() {
+            if (!currentUser) {
+                influencerAccessStatus = 'none';
+                influencerInviteFormOpen = false;
+                influencerDetailView = null;
+                renderInfluencerAccess();
+                return;
+            }
+
+            const status = document.getElementById('influencer-status');
+            influencerAccessStatus = 'loading';
+            influencerInviteFormOpen = false;
+            influencerDetailView = null;
+            renderInfluencerAccess();
+            status.textContent = 'Checking influencer access…';
+            try {
+                const result = await requestJson('/api/influencer/status');
+                influencerAccessStatus = result.status;
+                influencerDetailView = null;
+                status.textContent = influencerAccessStatus === 'revoked'
+                    ? 'Influencer access is inactive.'
+                    : '';
+                renderInfluencerAccess();
+            } catch (error) {
+                status.textContent = error.message || 'Could not check influencer access.';
+            }
+        }
+
+        function showInfluencerDetail(view) {
+            void (async () => {
+                const status = document.getElementById('influencer-status');
+                status.textContent = '';
+                try {
+                    const result = await requestJson('/api/influencer/status');
+                    influencerAccessStatus = result.status;
+                    if (influencerAccessStatus !== 'active') {
+                        influencerDetailView = null;
+                        renderInfluencerAccess();
+                        status.textContent = influencerAccessStatus === 'revoked'
+                            ? 'Influencer access is inactive.'
+                            : 'Influencer access is no longer active.';
+                        return;
+                    }
+
+                    if (view === 'balance') {
+                        const refreshed = await refreshWalletBalance();
+                        document.getElementById('influencer-detail-title').textContent = 'Balance';
+                        document.getElementById('influencer-detail-copy').textContent = refreshed
+                            ? `Available wallet balance: ${formatBalance(currentUser.balanceKobo)}.`
+                            : `Last available wallet balance: ${formatBalance(currentUser.balanceKobo)}. Could not refresh right now.`;
+                    } else {
+                        document.getElementById('influencer-detail-title').textContent = 'Under me';
+                        document.getElementById('influencer-detail-copy').textContent =
+                            'Referral tracking will be available in the next step.';
+                    }
+                    influencerDetailView = view;
+                    renderInfluencerAccess();
+                } catch (error) {
+                    status.textContent = error.message || 'Could not load influencer information.';
+                }
+            })();
+        }
+
+        async function redeemInfluencerInvite(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            if (!form.reportValidity()) return;
+
+            const codeInput = document.getElementById('influencer-invite-code');
+            const error = document.getElementById('influencer-login-error');
+            const submit = document.getElementById('influencer-submit-button');
+            const status = document.getElementById('influencer-status');
+            const inviteCode = codeInput.value.trim().toUpperCase();
+            error.textContent = '';
+            submit.disabled = true;
+            status.textContent = 'Checking invite ID…';
+
+            try {
+                const result = await requestJson('/api/influencer/redeem', {
+                    method: 'POST',
+                    body: { inviteCode },
+                });
+                influencerAccessStatus = result.status;
+                influencerInviteFormOpen = false;
+                influencerDetailView = null;
+                form.reset();
+                status.textContent = 'Influencer access is now active on this account.';
+                renderInfluencerAccess();
+            } catch (failure) {
+                error.textContent = failure.message || 'Could not use this influencer ID.';
+                status.textContent = '';
+            } finally {
+                submit.disabled = false;
+            }
         }
 
         function showPlansPage({ historyMode = 'push' } = {}) {
@@ -5784,6 +6178,39 @@ input::placeholder, select::placeholder {
         document.getElementById('admin-influencer-list').addEventListener('click', (event) => {
             const button = event.target.closest('[data-revoke-influencer]');
             if (button) void revokeAdminInfluencer(button.dataset.revokeInfluencer, button);
+        });
+        document.getElementById('influencer-login-button').addEventListener('click', () => {
+            influencerInviteFormOpen = true;
+            document.getElementById('influencer-status').textContent = '';
+            document.getElementById('influencer-login-error').textContent = '';
+            renderInfluencerAccess();
+            document.getElementById('influencer-invite-code').focus();
+        });
+        document.getElementById('influencer-cancel-button').addEventListener('click', () => {
+            influencerInviteFormOpen = false;
+            document.getElementById('influencer-invite-form').reset();
+            document.getElementById('influencer-login-error').textContent = '';
+            document.getElementById('influencer-status').textContent = '';
+            renderInfluencerAccess();
+        });
+        document.getElementById('influencer-invite-code').addEventListener('input', (event) => {
+            event.currentTarget.value = event.currentTarget.value
+                .replace(/[^a-f0-9]/gi, '')
+                .toUpperCase()
+                .slice(0, 24);
+            document.getElementById('influencer-login-error').textContent = '';
+        });
+        document.getElementById('influencer-invite-form').addEventListener('submit', redeemInfluencerInvite);
+        document.getElementById('influencer-balance-button').addEventListener('click', () => {
+            showInfluencerDetail('balance');
+        });
+        document.getElementById('influencer-under-me-button').addEventListener('click', () => {
+            showInfluencerDetail('under-me');
+        });
+        document.getElementById('influencer-detail-back').addEventListener('click', () => {
+            influencerDetailView = null;
+            document.getElementById('influencer-status').textContent = '';
+            renderInfluencerAccess();
         });
         document.getElementById('data-button').addEventListener('click', showPlansPage);
         depositButton.addEventListener('click', () => {

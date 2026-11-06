@@ -1014,6 +1014,106 @@ async function revokeAdminInfluencer(request, response, userId) {
     return sendJson(response, 200, { revoked: true, userId });
 }
 
+async function getInfluencerStatus(request, response) {
+    const account = await requireAccount(request);
+    const [rows] = await getPool().execute(
+        `SELECT revoked_at
+         FROM sarki_influencers
+         WHERE user_id = ?`,
+        [account.id],
+    );
+    const influencer = rows[0];
+    return sendJson(response, 200, {
+        status: !influencer ? "none" : influencer.revoked_at ? "revoked" : "active",
+    });
+}
+
+async function redeemInfluencerInvite(request, response) {
+    enforceIpRateLimit(request);
+    requireSameOrigin(request);
+    const account = await requireAccount(request);
+    consumeRateLimit(`influencer-invite:${account.id}`, 5);
+
+    const body = await readJsonBody(request);
+    const inviteCode = typeof body.inviteCode === "string"
+        ? body.inviteCode.trim().toUpperCase()
+        : "";
+    if (!/^[A-F0-9]{24}$/.test(inviteCode)) {
+        throw new HttpError(400, "This influencer ID is invalid or has already been used.");
+    }
+
+    const connection = await getPool().getConnection();
+    try {
+        await connection.beginTransaction();
+
+        const [existingInfluencers] = await connection.execute(
+            `SELECT revoked_at
+             FROM sarki_influencers
+             WHERE user_id = ?
+             LIMIT 1`,
+            [account.id],
+        );
+        if (existingInfluencers.length) {
+            throw new HttpError(
+                409,
+                existingInfluencers[0].revoked_at
+                    ? "Influencer access for this account has been revoked."
+                    : "This account already has influencer access.",
+            );
+        }
+
+        const [previouslyUsedInvites] = await connection.execute(
+            `SELECT id
+             FROM sarki_influencer_invites
+             WHERE used_by_user_id = ?
+             LIMIT 1`,
+            [account.id],
+        );
+        if (previouslyUsedInvites.length) {
+            throw new HttpError(409, "This account has already used an influencer ID.");
+        }
+
+        const [invites] = await connection.execute(
+            `SELECT id
+             FROM sarki_influencer_invites
+             WHERE code_hash = ? AND used_at IS NULL
+             FOR UPDATE`,
+            [hashSessionToken(inviteCode)],
+        );
+        if (!invites.length) {
+            throw new HttpError(400, "This influencer ID is invalid or has already been used.");
+        }
+
+        const inviteId = invites[0].id;
+        const [claimedInvites] = await connection.execute(
+            `UPDATE sarki_influencer_invites
+             SET used_by_user_id = ?, used_at = CURRENT_TIMESTAMP
+             WHERE id = ? AND used_at IS NULL
+             RETURNING id`,
+            [account.id, inviteId],
+        );
+        if (!claimedInvites.length) {
+            throw new HttpError(400, "This influencer ID is invalid or has already been used.");
+        }
+
+        await connection.execute(
+            `INSERT INTO sarki_influencers (user_id, invite_id)
+             VALUES (?, ?)`,
+            [account.id, inviteId],
+        );
+        await connection.commit();
+        return sendJson(response, 200, { status: "active" });
+    } catch (error) {
+        await connection.rollback().catch(() => {});
+        if (error.code === "ER_DUP_ENTRY") {
+            throw new HttpError(409, "This influencer ID has already been linked to an account.");
+        }
+        throw error;
+    } finally {
+        connection.release();
+    }
+}
+
 async function refreshSession(request, response) {
     requireSameOrigin(request);
     await requireAccount(request);
@@ -1111,6 +1211,14 @@ async function handleApi(request, response, pathname) {
 
     if (pathname === "/api/admin/influencer-invites" && request.method === "POST") {
         return generateAdminInfluencerInvite(request, response);
+    }
+
+    if (pathname === "/api/influencer/status" && request.method === "GET") {
+        return getInfluencerStatus(request, response);
+    }
+
+    if (pathname === "/api/influencer/redeem" && request.method === "POST") {
+        return redeemInfluencerInvite(request, response);
     }
 
     const adminInfluencerMatch = pathname.match(/^\/api\/admin\/influencers\/([0-9a-f-]{36})\/revoke$/i);

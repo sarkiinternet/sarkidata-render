@@ -5,3 +5,4 @@
 - [Sarki hosting budget](sarki-hosting-budget.md) — Keep Replit usage within the user's $20 monthly credit budget; separate observed charges from traffic-based projections.
 - [PayVessel balance sync](payvessel-balance-sync.md) — Webhooks update the database, not an already-open browser; avoid recurring balance polling unless real-time sync is explicitly requested.
 - [Influencer referral rewards](sarki-referral-rewards.md) — Apply the user's specified wallet rewards to purchases made with an influencer's referral code.
+- [Influencer account access](sarki-influencer-access.md) — Influencer access is linked to an existing signed-in Sarki account through a one-use admin invite.
