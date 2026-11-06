@@ -2525,10 +2525,10 @@ input::placeholder, select::placeholder {
         .wallet-footer-copy {
             display: flex;
             min-width: 0;
-            flex: 1 1 auto;
-            order: 2;
+            flex: 0 0 100%;
+            order: 1;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: space-between;
             gap: 8px;
         }
 
@@ -2540,7 +2540,8 @@ input::placeholder, select::placeholder {
         .wallet-influencer-controls {
             display: flex;
             min-width: 0;
-            order: 1;
+            flex: 0 0 100%;
+            order: 2;
             justify-content: flex-end;
             align-items: center;
         }
@@ -3918,6 +3919,7 @@ input::placeholder, select::placeholder {
                         </div>
                         <div id="wallet-card-footer" class="wallet-card-bottom">
                             <div id="wallet-footer-copy" class="wallet-footer-copy">
+                                <span>Ready for your next bundle</span>
                                 <span>SARKI</span>
                             </div>
                             <div class="wallet-influencer-controls">
