@@ -1042,6 +1042,20 @@ async function revokeAdminInfluencer(request, response, userId) {
     return sendJson(response, 200, { revoked: true, userId });
 }
 
+async function restoreAdminInfluencer(request, response, userId) {
+    requireSameOrigin(request);
+    await requireAdmin(request);
+    const [rows] = await getPool().execute(
+        `UPDATE sarki_influencers
+         SET revoked_at = NULL
+         WHERE user_id = ? AND revoked_at IS NOT NULL
+         RETURNING user_id`,
+        [userId],
+    );
+    if (!rows.length) throw new HttpError(404, "Revoked influencer access not found.");
+    return sendJson(response, 200, { restored: true, userId });
+}
+
 async function getInfluencerStatus(request, response) {
     const account = await requireAccount(request);
     const [rows] = await getPool().execute(
@@ -1311,6 +1325,11 @@ async function handleApi(request, response, pathname) {
     const adminInfluencerMatch = pathname.match(/^\/api\/admin\/influencers\/([0-9a-f-]{36})\/revoke$/i);
     if (adminInfluencerMatch && request.method === "POST") {
         return revokeAdminInfluencer(request, response, adminInfluencerMatch[1]);
+    }
+
+    const restoreAdminInfluencerMatch = pathname.match(/^\/api\/admin\/influencers\/([0-9a-f-]{36})\/restore$/i);
+    if (restoreAdminInfluencerMatch && request.method === "POST") {
+        return restoreAdminInfluencer(request, response, restoreAdminInfluencerMatch[1]);
     }
 
     if (pathname === "/api/data/orders" && request.method === "GET") {

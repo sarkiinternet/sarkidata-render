@@ -5375,6 +5375,13 @@ input::placeholder, select::placeholder {
                         revoke.textContent = 'Revoke';
                         revoke.dataset.revokeInfluencer = influencer.userId;
                         row.appendChild(revoke);
+                    } else {
+                        const restore = document.createElement('button');
+                        restore.type = 'button';
+                        restore.className = 'admin-primary-button';
+                        restore.textContent = 'Restore';
+                        restore.dataset.restoreInfluencer = influencer.userId;
+                        row.appendChild(restore);
                     }
                     list.appendChild(row);
                 }
@@ -5504,6 +5511,23 @@ input::placeholder, select::placeholder {
                 button.disabled = false;
                 document.getElementById('admin-influencer-status').textContent =
                     error.message || 'Could not revoke access.';
+                if (error.status === 401) showAdminLoginPage();
+            }
+        }
+
+        async function restoreAdminInfluencer(userId, button) {
+            button.disabled = true;
+            try {
+                await requestJson(`/api/admin/influencers/${encodeURIComponent(userId)}/restore`, {
+                    method: 'POST',
+                    body: {},
+                });
+                document.getElementById('admin-influencer-status').textContent = 'Influencer access restored.';
+                await loadAdminInfluencers();
+            } catch (error) {
+                button.disabled = false;
+                document.getElementById('admin-influencer-status').textContent =
+                    error.message || 'Could not restore access.';
                 if (error.status === 401) showAdminLoginPage();
             }
         }
@@ -6246,6 +6270,8 @@ input::placeholder, select::placeholder {
         document.getElementById('admin-influencer-list').addEventListener('click', (event) => {
             const button = event.target.closest('[data-revoke-influencer]');
             if (button) void revokeAdminInfluencer(button.dataset.revokeInfluencer, button);
+            const restore = event.target.closest('[data-restore-influencer]');
+            if (restore) void restoreAdminInfluencer(restore.dataset.restoreInfluencer, restore);
         });
         document.getElementById('influencer-login-button').addEventListener('click', () => {
             influencerInviteFormOpen = true;
