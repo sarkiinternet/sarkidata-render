@@ -12,8 +12,6 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/pwa-icon-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-icon-192.png">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2589956815739166"
-        crossorigin="anonymous"></script>
     <script>
         (() => {
             const standalone = window.matchMedia?.('(display-mode: standalone)').matches
@@ -508,6 +506,10 @@ input::placeholder, select::placeholder {
             box-shadow: 0 12px 30px rgba(24, 59, 43, 0.08);
         }
 
+        .install-card[hidden] {
+            display: none;
+        }
+
         .install-onboarding-cue[hidden] {
             display: none;
         }
@@ -740,6 +742,87 @@ input::placeholder, select::placeholder {
         .install-feedback[data-state="success"] .install-feedback-icon {
             background: #dff4d0;
             color: #1f713e;
+        }
+
+        .browser-handoff {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr);
+            align-items: center;
+            gap: 12px;
+            width: min(100%, 430px);
+            margin-top: 14px;
+            padding: 15px;
+            border: 1px solid rgba(63, 125, 57, 0.18);
+            border-radius: 19px;
+            background: linear-gradient(135deg, #fff 0%, #f1f9e9 100%);
+            box-shadow: 0 14px 30px rgba(24, 59, 43, 0.09);
+            animation: install-feedback-arrive 280ms ease-out both;
+        }
+
+        .browser-handoff[hidden] {
+            display: none;
+        }
+
+        .browser-handoff-icon {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+            border: 1px solid rgba(63, 125, 57, 0.14);
+            border-radius: 15px;
+            background: #e7f5dc;
+            color: #286b39;
+            font-size: 21px;
+            font-weight: 850;
+        }
+
+        .browser-handoff-copy {
+            display: grid;
+            gap: 5px;
+            color: #526057;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .browser-handoff-copy strong {
+            color: #17211c;
+            font-size: 14px;
+            font-weight: 850;
+        }
+
+        .browser-handoff-action {
+            grid-column: 2;
+            display: inline-flex;
+            min-height: 42px;
+            width: fit-content;
+            align-items: center;
+            justify-content: center;
+            padding: 0 17px;
+            border: 0;
+            border-radius: 12px;
+            background: #1f713e;
+            color: #fff;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 780;
+            cursor: pointer;
+        }
+
+        .browser-handoff-action:hover {
+            background: #185b31;
+        }
+
+        .browser-handoff-action:focus-visible {
+            outline: 3px solid #8ac65c;
+            outline-offset: 3px;
+        }
+
+        .browser-handoff-note {
+            grid-column: 2;
+            margin: -3px 0 0;
+            color: #637167;
+            font-size: 11px;
+            line-height: 1.45;
         }
 
         .install-feedback-copy {
@@ -3674,6 +3757,15 @@ input::placeholder, select::placeholder {
                         <span id="install-feedback-message" class="install-feedback-message"></span>
                     </span>
                 </div>
+                <section id="tiktok-browser-handoff" class="browser-handoff" aria-labelledby="browser-handoff-title" hidden>
+                    <span class="browser-handoff-icon" aria-hidden="true">↗</span>
+                    <span class="browser-handoff-copy">
+                        <strong id="browser-handoff-title">Open SarkiData in your browser</strong>
+                        <span id="browser-handoff-message">TikTok’s built-in browser may not support app installation. Continue in Chrome or Safari to install SarkiData.</span>
+                    </span>
+                    <button id="browser-handoff-action" class="browser-handoff-action" type="button">Open in Chrome</button>
+                    <p id="browser-handoff-note" class="browser-handoff-note" tabindex="-1">If it doesn’t open, use TikTok’s menu and choose “Open in browser.”</p>
+                </section>
                 <p id="auth-connection-status" class="auth-error" role="status" aria-live="polite" hidden></p>
             </section>
 
@@ -4253,10 +4345,17 @@ input::placeholder, select::placeholder {
         const installFeedbackTitle = document.getElementById('install-feedback-title');
         const installFeedbackMessage = document.getElementById('install-feedback-message');
         const installProgressRing = document.getElementById('install-progress-ring');
+        const tikTokBrowserHandoff = document.getElementById('tiktok-browser-handoff');
+        const browserHandoffAction = document.getElementById('browser-handoff-action');
+        const browserHandoffNote = document.getElementById('browser-handoff-note');
         const pwaLaunchSplash = document.getElementById('pwa-launch-splash');
         const isStandalonePwa = document.documentElement.classList.contains('pwa-standalone');
+        const userAgent = navigator.userAgent || '';
+        const isTikTokInAppBrowser = !isStandalonePwa
+            && /TikTok|musical_ly|BytedanceWebview|ByteDance|TTWebView/i.test(userAgent);
+        const isAndroidDevice = /Android/i.test(userAgent);
+        const isAppleMobileDevice = /iPhone|iPad|iPod/i.test(userAgent);
         const isChromeBrowser = !isStandalonePwa && (() => {
-            const userAgent = navigator.userAgent || '';
             const isAlternativeChromium = /Edg|OPR|SamsungBrowser|UCBrowser|YaBrowser|Vivaldi|DuckDuckGo|MiuiBrowser|HuaweiBrowser/i.test(userAgent)
                 || Boolean(navigator.brave);
             if (isAlternativeChromium) return false;
@@ -4461,7 +4560,7 @@ input::placeholder, select::placeholder {
         }
 
         function showInstallOnboardingCue() {
-            if (isStandalonePwa || currentUser || isSarkiInstalled()) return;
+            if (isStandalonePwa || isTikTokInAppBrowser || currentUser || isSarkiInstalled()) return;
             try {
                 if (window.localStorage.getItem(INSTALL_CUE_SHOWN_STORAGE_KEY) === '1') return;
                 window.localStorage.setItem(INSTALL_CUE_SHOWN_STORAGE_KEY, '1');
@@ -4488,6 +4587,51 @@ input::placeholder, select::placeholder {
             installFeedback.dataset.state = '';
             installFeedbackTitle.textContent = '';
             installFeedbackMessage.textContent = '';
+        }
+
+        function showTikTokBrowserHandoff() {
+            if (!isTikTokInAppBrowser || isSarkiInstalled()) return;
+            installCard.hidden = true;
+            installOnboardingCue.hidden = true;
+            tikTokBrowserHandoff.hidden = false;
+
+            if (isAndroidDevice) {
+                browserHandoffAction.textContent = 'Open in Chrome';
+                browserHandoffNote.textContent =
+                    'If Chrome doesn’t open, tap TikTok’s ⋯ menu, then choose “Open in browser.”';
+                browserHandoffAction.addEventListener('click', () => {
+                    const intentUrl = `intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;end`;
+                    window.location.assign(intentUrl);
+                });
+                return;
+            }
+
+            if (isAppleMobileDevice) {
+                browserHandoffAction.textContent = 'Copy link for Safari';
+                browserHandoffNote.textContent = 'Paste the copied link into Safari. If copying is unavailable, use TikTok’s Share menu and choose “Open in browser.”';
+                browserHandoffAction.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(window.location.href);
+                        browserHandoffNote.textContent = 'Link copied. Paste it into Safari to install SarkiData.';
+                        browserHandoffNote.focus();
+                    } catch {
+                        browserHandoffNote.hidden = false;
+                        browserHandoffNote.focus();
+                    }
+                });
+                return;
+            }
+
+            browserHandoffAction.textContent = 'Copy website link';
+            browserHandoffNote.textContent = 'Paste the copied link into Chrome or another browser to install SarkiData.';
+            browserHandoffAction.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(window.location.href);
+                    browserHandoffNote.textContent = 'Link copied. Paste it into Chrome to install SarkiData.';
+                } catch {
+                    browserHandoffNote.textContent = `Copy this link into Chrome: ${window.location.href}`;
+                }
+            });
         }
 
         function isSarkiInstalled() {
@@ -6362,6 +6506,7 @@ input::placeholder, select::placeholder {
             navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).catch(() => {});
         }
 
+        showTikTokBrowserHandoff();
         loadDataPlans();
         restoreSession();
     </script>
