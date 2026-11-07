@@ -42,6 +42,11 @@ const pwaStaticAssets = new Map([
         cacheControl: "no-cache",
         serviceWorker: true,
     }],
+    ["/sw.js", {
+        path: resolve(appDirectory, "sw.js"),
+        contentType: "application/javascript; charset=utf-8",
+        cacheControl: "no-cache",
+    }],
     ["/pwa-icon-192.png", {
         path: resolve(appDirectory, "pwa-icon-192.png"),
         contentType: "image/png",
