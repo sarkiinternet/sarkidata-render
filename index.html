@@ -877,6 +877,14 @@ input::placeholder, select::placeholder {
             user-select: none;
         }
 
+        .hero-price-watermark-mtn {
+            top: 4px;
+            right: clamp(112px, 14vw, 172px);
+            width: clamp(148px, 18vw, 190px);
+            opacity: 0.78;
+            transform: rotate(-7deg);
+        }
+
         .hero-price-watermark::before,
         .hero-price-watermark::after {
             position: absolute;
@@ -1469,6 +1477,13 @@ input::placeholder, select::placeholder {
                 right: -44px;
                 width: clamp(154px, 46vw, 190px);
                 opacity: 0.88;
+            }
+
+            .hero-price-watermark-mtn {
+                top: -7px;
+                right: clamp(82px, 23vw, 102px);
+                width: clamp(126px, 37vw, 152px);
+                opacity: 0.82;
             }
 
             .hero-actions {
@@ -3708,6 +3723,11 @@ input::placeholder, select::placeholder {
                     <span class="hero-price-watermark-label">Sarki special</span>
                     <strong>TikTok</strong>
                     <span class="hero-price-watermark-price">₦325<small>/GB</small></span>
+                </div>
+                <div class="hero-price-watermark hero-price-watermark-mtn" aria-hidden="true">
+                    <span class="hero-price-watermark-label">MTN bundle</span>
+                    <strong>1 GB</strong>
+                    <span class="hero-price-watermark-price">₦390</span>
                 </div>
                 <span class="eyebrow">Your data, sorted</span>
                 <h1 id="landing-title">More data.<br><span>More living.</span></h1>
