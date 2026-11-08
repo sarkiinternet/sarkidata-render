@@ -2605,20 +2605,27 @@ input::placeholder, select::placeholder {
             align-items: center;
         }
 
+        .wallet-influencer-controls.has-partner-promo {
+            padding-bottom: 46px;
+        }
+
         .wallet-partner-promo {
             position: absolute;
-            top: calc(100% + 2px);
             right: 0;
-            width: min(100%, 300px);
+            bottom: 0;
+            width: 100%;
             margin: 0;
             color: rgba(201, 217, 206, 0.78);
-            font-size: 6px;
+            font-size: 8px;
             line-height: 1.2;
             text-align: right;
         }
 
         .wallet-partner-promo span {
             display: block;
+            color: inherit;
+            font-size: inherit;
+            line-height: inherit;
         }
 
         .wallet-partner-promo[hidden] {
@@ -5020,12 +5027,14 @@ input::placeholder, select::placeholder {
             const isActive = influencerAccessStatus === 'active';
             const isRevoked = influencerAccessStatus === 'revoked';
             const isChecking = influencerAccessStatus === 'loading';
+            const showPartnerPromo = isUnknown && !influencerInviteFormOpen;
             document.getElementById('wallet-footer-copy').hidden = false;
             document.getElementById('influencer-login-button').hidden =
                 !isUnknown || influencerInviteFormOpen;
             document.getElementById('influencer-dashboard-button').hidden = !isActive;
-            document.getElementById('wallet-partner-promo').hidden =
-                !isUnknown || influencerInviteFormOpen;
+            document.getElementById('wallet-partner-promo').hidden = !showPartnerPromo;
+            document.querySelector('.wallet-influencer-controls')
+                .classList.toggle('has-partner-promo', showPartnerPromo);
             document.getElementById('influencer-invite-form').hidden =
                 !isUnknown || !influencerInviteFormOpen;
             const status = document.getElementById('influencer-status');
