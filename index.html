@@ -2596,12 +2596,33 @@ input::placeholder, select::placeholder {
         }
 
         .wallet-influencer-controls {
+            position: relative;
             display: flex;
             min-width: 0;
             flex: 0 0 100%;
             order: 2;
             justify-content: flex-end;
             align-items: center;
+        }
+
+        .wallet-partner-promo {
+            position: absolute;
+            top: calc(100% + 2px);
+            right: 0;
+            width: min(100%, 300px);
+            margin: 0;
+            color: rgba(201, 217, 206, 0.78);
+            font-size: 8px;
+            line-height: 1.15;
+            text-align: right;
+        }
+
+        .wallet-partner-promo span {
+            display: block;
+        }
+
+        .wallet-partner-promo[hidden] {
+            display: none;
         }
 
         .wallet-influencer-button,
@@ -3907,7 +3928,7 @@ input::placeholder, select::placeholder {
                     <input id="signup-password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" minlength="5" maxlength="128" required>
                     <p class="auth-help">Use at least 5 characters.</p>
 
-                    <label for="signup-referral-code">Influencer referral code (optional)</label>
+                    <label for="signup-referral-code">Partner code (optional)</label>
                     <input
                         id="signup-referral-code"
                         name="referralCode"
@@ -3918,7 +3939,7 @@ input::placeholder, select::placeholder {
                         spellcheck="false"
                         maxlength="16"
                         pattern="[A-Fa-f0-9]{16}"
-                        placeholder="Enter a referral code"
+                        placeholder="Enter a partner code"
                     >
 
                     <p id="signup-error" class="auth-error" role="alert" aria-live="polite"></p>
@@ -3993,6 +4014,10 @@ input::placeholder, select::placeholder {
                             <div class="wallet-influencer-controls">
                                 <button id="influencer-login-button" class="wallet-influencer-button" type="button" hidden>Influencer login</button>
                                 <button id="influencer-dashboard-button" class="wallet-influencer-button" type="button" hidden>Dashboard <span aria-hidden="true">↗</span></button>
+                                <p id="wallet-partner-promo" class="wallet-partner-promo" hidden>
+                                    <span>Grow with SarkiData as a partner—earn up to ₦1,000,000/month.</span>
+                                    <span>Potential earnings depend on your audience and completed purchases; results vary and are not guaranteed.</span>
+                                </p>
                             </div>
                             <form id="influencer-invite-form" class="influencer-invite-form" aria-label="Enter influencer invite ID" hidden>
                                 <input
@@ -4039,10 +4064,10 @@ input::placeholder, select::placeholder {
                             <button id="influencer-dashboard-close" class="influencer-dashboard-close" type="button">Wallet</button>
                         </div>
                         <section id="influencer-dashboard-content" class="influencer-dashboard-content" aria-label="Influencer dashboard" hidden>
-                            <p class="influencer-dashboard-title">Your referral performance</p>
+                            <p class="influencer-dashboard-title">Your partner progress</p>
                             <div class="influencer-dashboard-metrics">
                                 <div class="influencer-dashboard-metric">
-                                    <span>Referred users</span>
+                                    <span>People in your network</span>
                                     <strong id="influencer-referred-users">0</strong>
                                 </div>
                                 <div class="influencer-dashboard-metric">
@@ -4052,7 +4077,7 @@ input::placeholder, select::placeholder {
                             </div>
                             <div class="influencer-dashboard-code">
                                 <div>
-                                    <span>Your referral code</span>
+                                    <span>Your partner code</span>
                                     <strong id="influencer-referral-code">••••••••••••••••</strong>
                                 </div>
                                 <button id="influencer-code-copy" class="influencer-code-copy" type="button">Copy code</button>
@@ -4999,11 +5024,13 @@ input::placeholder, select::placeholder {
             document.getElementById('influencer-login-button').hidden =
                 !isUnknown || influencerInviteFormOpen;
             document.getElementById('influencer-dashboard-button').hidden = !isActive;
+            document.getElementById('wallet-partner-promo').hidden =
+                !isUnknown || influencerInviteFormOpen;
             document.getElementById('influencer-invite-form').hidden =
                 !isUnknown || !influencerInviteFormOpen;
             const status = document.getElementById('influencer-status');
             if (isRevoked && !status.textContent) {
-                status.textContent = 'Influencer access is inactive.';
+                status.textContent = 'Partner access is inactive.';
             }
             status.hidden = isChecking || !status.textContent;
         }
@@ -5079,7 +5106,7 @@ input::placeholder, select::placeholder {
                 influencerAccessStatus = result.status;
                 influencerInviteFormOpen = false;
                 form.reset();
-                status.textContent = 'Influencer access linked.';
+                status.textContent = 'You’re now part of the SarkiData partner team.';
                 renderInfluencerAccess();
             } catch (failure) {
                 status.textContent = failure.message || 'Could not use this influencer ID.';
@@ -5108,7 +5135,7 @@ input::placeholder, select::placeholder {
                     helper.remove();
                     if (!copied) throw new Error('Clipboard copy failed');
                 }
-                status.textContent = 'Referral code copied.';
+                status.textContent = 'Partner code copied.';
             } catch {
                 status.textContent = 'Could not copy. Select the code to copy it.';
             }

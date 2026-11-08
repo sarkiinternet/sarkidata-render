@@ -587,7 +587,7 @@ async function signup(request, response) {
         ? body.referralCode.trim().toUpperCase()
         : "";
     if (referralCode && !/^[A-F0-9]{16}$/.test(referralCode)) {
-        throw new HttpError(400, "Enter a valid influencer referral code.");
+        throw new HttpError(400, "Enter a valid partner code.");
     }
     enforcePhoneRateLimit(phone);
     const password = validatePassword(body.password);
@@ -612,7 +612,7 @@ async function signup(request, response) {
             );
             influencerUserId = referrerRows[0]?.user_id || null;
             if (!influencerUserId) {
-                throw new HttpError(400, "That influencer referral code is invalid or inactive.");
+                throw new HttpError(400, "That partner code is invalid or inactive.");
             }
         }
         await connection.execute(
