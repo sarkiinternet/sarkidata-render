@@ -1431,6 +1431,26 @@ input::placeholder, select::placeholder {
         .plan-row-special .plan-network { background: #101a13; color: #b6f36a; }
         .plan-row-special .plan-select-button { border-color: #b6f36a; background: #183b2b; color: #fff; }
         .plan-row-special .plan-select-button:hover { background: #24553d; }
+        .plan-row-featured { background: linear-gradient(100deg, #fffbed, #f0f8e9); }
+        .plan-row-featured td { border-top-color: #e8dcad; }
+        .plan-row-featured td:first-child { border-left: 4px solid #e2c448; }
+        .plan-row-featured .plan-network {
+            border: 1px solid rgba(226, 196, 72, 0.6);
+            background: #f5e8a6;
+            color: #31583a;
+        }
+        .plan-row-featured .plan-size,
+        .plan-row-featured .plan-price { color: #234b34; }
+        .plan-row-featured .plan-select-button {
+            border-color: #c5d982;
+            background: linear-gradient(120deg, #f2db75, #b6f36a);
+            color: #183b2b;
+            box-shadow: 0 5px 14px rgba(93, 129, 58, 0.12);
+        }
+        .plan-row-featured .plan-select-button:hover {
+            border-color: #b6d477;
+            background: linear-gradient(120deg, #f6e68f, #c9fb89);
+        }
 
         @media (max-width: 760px) {
             .tiktok-landing-feature {
@@ -4931,7 +4951,11 @@ input::placeholder, select::placeholder {
         }
 
         function getDisplayedPlans() {
-            if (selectedNetwork === 'mtn') return dataPlans.filter((plan) => plan.network === 'mtn');
+            if (selectedNetwork === 'mtn') {
+                return dataPlans
+                    .filter((plan) => plan.network === 'mtn')
+                    .sort((left, right) => Number(right.offerId === 'mtn-1gb') - Number(left.offerId === 'mtn-1gb'));
+            }
             return dataPlans.filter((plan) => plan.network === 'airtel');
         }
 
@@ -5813,8 +5837,10 @@ input::placeholder, select::placeholder {
 
             plans.forEach((plan) => {
                 const row = document.createElement('tr');
+                const isFeatured = plan.offerId === 'mtn-1gb';
                 row.classList.toggle('is-selected', plan.offerId === selectedOfferId);
                 row.classList.toggle('plan-row-special', plan.special === true);
+                row.classList.toggle('plan-row-featured', isFeatured);
                 if (animateArrival) row.classList.add('plan-row-entering');
 
                 const bundleCell = document.createElement('td');
@@ -5822,7 +5848,7 @@ input::placeholder, select::placeholder {
                 bundle.className = 'plan-bundle';
                 const network = document.createElement('span');
                 network.className = 'plan-network';
-                network.textContent = plan.special ? 'TIKTOK' : networkName;
+                network.textContent = plan.special ? 'TIKTOK' : isFeatured ? 'TOP PICK' : networkName;
                 const size = document.createElement('strong');
                 size.className = 'plan-size';
                 size.textContent = plan.size;
