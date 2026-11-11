@@ -5,6 +5,7 @@ export const DATA_OFFERS = Object.freeze({
         network: 1,
         plan: 748,
         amountKobo: 29000,
+        profitKobo: 3000,
         name: "MTN 500 MB SME",
         size: "500MB",
     }),
@@ -12,6 +13,7 @@ export const DATA_OFFERS = Object.freeze({
         network: 1,
         plan: 746,
         amountKobo: 18000,
+        profitKobo: 4000,
         name: "MTN 200 MB SME",
         size: "200MB",
     }),
@@ -19,6 +21,7 @@ export const DATA_OFFERS = Object.freeze({
         network: 1,
         plan: 585,
         amountKobo: 39000,
+        profitKobo: 2000,
         name: "MTN 1 GB",
         size: "1GB",
     }),
@@ -26,6 +29,7 @@ export const DATA_OFFERS = Object.freeze({
         network: 1,
         plan: 573,
         amountKobo: 88000,
+        profitKobo: 10000,
         name: "MTN 2 GB",
         size: "2GB",
     }),
@@ -33,6 +37,7 @@ export const DATA_OFFERS = Object.freeze({
         network: 1,
         plan: 572,
         amountKobo: 125000,
+        profitKobo: 15000,
         name: "MTN 3 GB",
         size: "3GB",
     }),
@@ -40,6 +45,7 @@ export const DATA_OFFERS = Object.freeze({
         network: 1,
         plan: 652,
         amountKobo: 340000,
+        profitKobo: 50000,
         name: "MTN 10 GB",
         size: "10GB",
     }),
@@ -47,17 +53,18 @@ export const DATA_OFFERS = Object.freeze({
         network: 1,
         plan: 609,
         amountKobo: 65000,
+        profitKobo: 26200,
         name: "TikTok 2 GB",
         size: "2GB",
         special: true,
     }),
-    "airtel-300mb-sme-561": Object.freeze({ network: 4, plan: 561, amountKobo: 19000, name: "Airtel 300 MB SME", size: "300MB" }),
-    "airtel-600mb-sme-559": Object.freeze({ network: 4, plan: 559, amountKobo: 26000, name: "Airtel 600 MB SME", size: "600MB" }),
-    "airtel-1gb-3days-484": Object.freeze({ network: 4, plan: 484, amountKobo: 35000, name: "Airtel 1 GB (3 days)", size: "1GB · SOCIAL" }),
-    "airtel-2gb-597": Object.freeze({ network: 4, plan: 597, amountKobo: 71000, name: "Airtel 2 GB", size: "2GB" }),
-    "airtel-3gb-553": Object.freeze({ network: 4, plan: 553, amountKobo: 110000, name: "Airtel 3 GB", size: "3GB" }),
-    "airtel-6-5gb-681": Object.freeze({ network: 4, plan: 681, amountKobo: 151000, name: "Airtel 6.5 GB", size: "6.5GB" }),
-    "airtel-8gb-603": Object.freeze({ network: 4, plan: 603, amountKobo: 300000, name: "Airtel 8 GB", size: "8GB" }),
+    "airtel-300mb-sme-561": Object.freeze({ network: 4, plan: 561, amountKobo: 19000, profitKobo: 8500, name: "Airtel 300 MB SME", size: "300MB" }),
+    "airtel-600mb-sme-559": Object.freeze({ network: 4, plan: 559, amountKobo: 26000, profitKobo: 5500, name: "Airtel 600 MB SME", size: "600MB" }),
+    "airtel-1gb-3days-484": Object.freeze({ network: 4, plan: 484, amountKobo: 35000, profitKobo: 5800, name: "Airtel 1 GB (3 days)", size: "1GB · SOCIAL" }),
+    "airtel-2gb-597": Object.freeze({ network: 4, plan: 597, amountKobo: 71000, profitKobo: 14000, name: "Airtel 2 GB", size: "2GB" }),
+    "airtel-3gb-553": Object.freeze({ network: 4, plan: 553, amountKobo: 110000, profitKobo: 36900, name: "Airtel 3 GB", size: "3GB" }),
+    "airtel-6-5gb-681": Object.freeze({ network: 4, plan: 681, amountKobo: 151000, profitKobo: 46000, name: "Airtel 6.5 GB", size: "6.5GB" }),
+    "airtel-8gb-603": Object.freeze({ network: 4, plan: 603, amountKobo: 300000, available: false, name: "Airtel 8 GB", size: "8GB" }),
 });
 
 const ALRAHUZ_DATA_URL = "https://alrahuzdata.com.ng/api/data/";
@@ -90,6 +97,7 @@ export function listDataPlans() {
         name: offer.name,
         size: offer.size,
         amountKobo: String(offer.amountKobo),
+        available: offer.available !== false,
         ...(offer.special ? { special: true } : {}),
     }));
 }
@@ -471,28 +479,34 @@ async function updateOrderStatus(pool, orderId, status, reference = null) {
             );
 
             if (status === "successful") {
-                const [referralRows] = await connection.execute(
-                    `SELECT r.influencer_user_id
-                     FROM sarki_referrals AS r
-                     JOIN sarki_influencers AS i ON i.user_id = r.influencer_user_id
-                     WHERE r.referred_user_id = ? AND i.revoked_at IS NULL
-                     FOR UPDATE OF i`,
-                    [order.user_id],
-                );
-                if (referralRows.length) {
-                    const rewardKobo = Number(order.plan_id) === 609 ? "2620" : "800";
-                    const influencerUserId = referralRows[0].influencer_user_id;
-                    await connection.execute(
-                        `INSERT INTO sarki_influencer_earnings (order_id, influencer_user_id, amount_kobo)
-                         VALUES (?, ?, ?)`,
-                        [orderId, influencerUserId, rewardKobo],
+                const offer = Object.values(DATA_OFFERS)
+                    .find((candidate) => candidate.plan === Number(order.plan_id));
+                if (Number.isSafeInteger(offer?.profitKobo) && offer.profitKobo > 0) {
+                    const commissionKobo = (BigInt(offer.profitKobo) / 10n).toString();
+                    const [activePartners] = await connection.execute(
+                        `SELECT user_id
+                         FROM sarki_influencers
+                         WHERE revoked_at IS NULL
+                         ORDER BY user_id
+                         FOR UPDATE`,
                     );
-                    await connection.execute(
-                        `UPDATE sarki_wallets
-                         SET balance_kobo = balance_kobo + ?
-                         WHERE user_id = ?`,
-                        [rewardKobo, influencerUserId],
-                    );
+                    for (const partner of activePartners) {
+                        const [earnedRows] = await connection.execute(
+                            `INSERT INTO sarki_partner_earnings (order_id, influencer_user_id, amount_kobo)
+                             VALUES (?, ?, ?)
+                             ON CONFLICT (order_id, influencer_user_id) DO NOTHING
+                             RETURNING influencer_user_id`,
+                            [orderId, partner.user_id, commissionKobo],
+                        );
+                        if (earnedRows.length) {
+                            await connection.execute(
+                                `UPDATE sarki_wallets
+                                 SET balance_kobo = balance_kobo + ?
+                                 WHERE user_id = ?`,
+                                [commissionKobo, partner.user_id],
+                            );
+                        }
+                    }
                 }
             }
         }
@@ -532,6 +546,9 @@ export async function purchaseDataBundle(pool, {
     const offer = typeof offerId === "string" ? DATA_OFFERS[offerId] : null;
     if (!offer) {
         throw new DataSalesError(400, "Choose a valid data plan.");
+    }
+    if (offer.available === false) {
+        throw new DataSalesError(409, "This bundle is currently unavailable.");
     }
 
     const token = process.env.ALRAHUZ_API_TOKEN?.trim();

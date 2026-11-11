@@ -583,12 +583,6 @@ async function signup(request, response) {
     const phone = normalizePhone(body.phone);
     const name = normalizeFullName(body.name);
     const email = normalizeAccountEmail(body.email);
-    const referralCode = typeof body.referralCode === "string"
-        ? body.referralCode.trim().toUpperCase()
-        : "";
-    if (referralCode && !/^[A-F0-9]{16}$/.test(referralCode)) {
-        throw new HttpError(400, "Enter a valid partner code.");
-    }
     enforcePhoneRateLimit(phone);
     const password = validatePassword(body.password);
     const userId = randomUUID();
@@ -600,21 +594,6 @@ async function signup(request, response) {
 
     try {
         await connection.beginTransaction();
-        let influencerUserId = null;
-        if (referralCode) {
-            const [referrerRows] = await connection.execute(
-                `SELECT i.user_id
-                 FROM sarki_influencer_referral_codes AS c
-                 JOIN sarki_influencers AS i ON i.user_id = c.influencer_user_id
-                 WHERE c.referral_code = ? AND i.revoked_at IS NULL
-                 FOR SHARE OF i`,
-                [referralCode],
-            );
-            influencerUserId = referrerRows[0]?.user_id || null;
-            if (!influencerUserId) {
-                throw new HttpError(400, "That partner code is invalid or inactive.");
-            }
-        }
         await connection.execute(
             "INSERT INTO sarki_users (id, phone_e164, password_salt, password_hash) VALUES (?, ?, ?, ?)",
             [userId, phone, salt, passwordHash],
@@ -623,13 +602,6 @@ async function signup(request, response) {
             "INSERT INTO sarki_wallets (user_id) VALUES (?)",
             [userId],
         );
-        if (influencerUserId) {
-            await connection.execute(
-                `INSERT INTO sarki_referrals (referred_user_id, influencer_user_id)
-                 VALUES (?, ?)`,
-                [userId, influencerUserId],
-            );
-        }
         await connection.execute(
             `INSERT INTO sarki_sessions (token_hash, user_id, expires_at)
              VALUES (?, ?, ${SESSION_EXPIRATION_EXPRESSION})`,
@@ -1086,30 +1058,24 @@ async function getInfluencerDashboard(request, response) {
             throw new HttpError(403, "Active influencer access is required.");
         }
 
-        await connection.execute(
-            `INSERT INTO sarki_influencer_referral_codes (influencer_user_id, referral_code)
-             VALUES (?, ?)
-             ON CONFLICT (influencer_user_id) DO NOTHING`,
-            [account.id, randomBytes(8).toString("hex").toUpperCase()],
-        );
         const [rows] = await connection.execute(
-            `SELECT c.referral_code,
-                    (SELECT COUNT(*)::text
-                     FROM sarki_referrals AS r
-                     WHERE r.influencer_user_id = i.user_id) AS referred_users,
-                    (SELECT COALESCE(SUM(e.amount_kobo), 0)::text
-                     FROM sarki_influencer_earnings AS e
-                     WHERE e.influencer_user_id = i.user_id) AS earnings_kobo
-             FROM sarki_influencers AS i
-             JOIN sarki_influencer_referral_codes AS c ON c.influencer_user_id = i.user_id
-             WHERE i.user_id = ? AND i.revoked_at IS NULL`,
-            [account.id],
+            `SELECT
+                ((SELECT COUNT(*) FROM sarki_influencer_earnings WHERE influencer_user_id = ?)
+                 + (SELECT COUNT(*) FROM sarki_partner_earnings WHERE influencer_user_id = ?))::text
+                    AS completed_transactions,
+                ((SELECT COALESCE(SUM(amount_kobo), 0)
+                  FROM sarki_influencer_earnings WHERE influencer_user_id = ?)
+                 + (SELECT COALESCE(SUM(amount_kobo), 0)
+                    FROM sarki_partner_earnings WHERE influencer_user_id = ?))::text
+                    AS earnings_kobo
+             FROM sarki_influencers
+             WHERE user_id = ? AND revoked_at IS NULL`,
+            [account.id, account.id, account.id, account.id, account.id],
         );
         if (!rows.length) throw new HttpError(403, "Active influencer access is required.");
         await connection.commit();
         return sendJson(response, 200, {
-            referralCode: rows[0].referral_code.trim(),
-            referredUsers: Number(rows[0].referred_users || 0),
+            completedTransactions: Number(rows[0].completed_transactions || 0),
             earningsKobo: String(rows[0].earnings_kobo || "0"),
         });
     } catch (error) {
@@ -1192,11 +1158,6 @@ async function redeemInfluencerInvite(request, response) {
             `INSERT INTO sarki_influencers (user_id, invite_id)
              VALUES (?, ?)`,
             [account.id, inviteId],
-        );
-        await connection.execute(
-            `INSERT INTO sarki_influencer_referral_codes (influencer_user_id, referral_code)
-             VALUES (?, ?)`,
-            [account.id, randomBytes(8).toString("hex").toUpperCase()],
         );
         await connection.commit();
         return sendJson(response, 200, { status: "active" });

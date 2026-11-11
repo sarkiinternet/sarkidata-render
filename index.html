@@ -2668,8 +2668,7 @@ input::placeholder, select::placeholder {
         }
 
         .wallet-influencer-button,
-        .influencer-dashboard-close,
-        .influencer-code-copy {
+        .influencer-dashboard-close {
             display: inline-flex;
             min-height: 32px;
             align-items: center;
@@ -2689,15 +2688,13 @@ input::placeholder, select::placeholder {
         }
 
         .wallet-influencer-button:hover:not(:disabled),
-        .influencer-dashboard-close:hover,
-        .influencer-code-copy:hover {
+        .influencer-dashboard-close:hover {
             transform: translateY(-1px);
             background: rgba(182, 243, 106, 0.25);
         }
 
         .wallet-influencer-button:focus-visible,
         .influencer-dashboard-close:focus-visible,
-        .influencer-code-copy:focus-visible,
         .influencer-invite-form input:focus-visible {
             outline: 2px solid #b6f36a;
             outline-offset: 2px;
@@ -2847,41 +2844,13 @@ input::placeholder, select::placeholder {
             overflow-wrap: anywhere;
         }
 
-        .influencer-dashboard-code {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-top: auto;
+        .influencer-dashboard-note {
+            margin: auto 0 0;
             padding-top: 10px;
             border-top: 1px solid rgba(255, 255, 255, 0.16);
-        }
-
-        .influencer-dashboard-code span {
             color: #c9d9ce;
             font-size: 10px;
-        }
-
-        .influencer-dashboard-code strong {
-            display: block;
-            margin-top: 3px;
-            color: #fff;
-            font-size: 13px;
-            letter-spacing: 0.08em;
-        }
-
-        .influencer-code-copy {
-            min-height: 30px;
-            border-color: rgba(182, 243, 106, 0.4);
-            background: rgba(182, 243, 106, 0.13);
-            color: #e4f7d1;
-        }
-
-        .influencer-code-status {
-            margin: 4px 0 0;
-            color: #c9d9ce;
-            font-size: 9px;
-            text-align: right;
+            line-height: 1.4;
         }
 
         @keyframes influencer-panel-in {
@@ -3975,20 +3944,6 @@ input::placeholder, select::placeholder {
                     <input id="signup-password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" minlength="5" maxlength="128" required>
                     <p class="auth-help">Use at least 5 characters.</p>
 
-                    <label for="signup-referral-code">Partner code (optional)</label>
-                    <input
-                        id="signup-referral-code"
-                        name="referralCode"
-                        type="text"
-                        inputmode="text"
-                        autocomplete="off"
-                        autocapitalize="characters"
-                        spellcheck="false"
-                        maxlength="16"
-                        pattern="[A-Fa-f0-9]{16}"
-                        placeholder="Enter a partner code"
-                    >
-
                     <p id="signup-error" class="auth-error" role="alert" aria-live="polite"></p>
                     <button class="auth-submit" type="submit">Sign up</button>
                 </form>
@@ -4107,29 +4062,22 @@ input::placeholder, select::placeholder {
                         </div>
 
                         <div id="influencer-dashboard-top" class="wallet-card-top" hidden>
-                            <span>INFLUENCER DASHBOARD</span>
+                            <span>PARTNER DASHBOARD</span>
                             <button id="influencer-dashboard-close" class="influencer-dashboard-close" type="button">Wallet</button>
                         </div>
-                        <section id="influencer-dashboard-content" class="influencer-dashboard-content" aria-label="Influencer dashboard" hidden>
-                            <p class="influencer-dashboard-title">Your partner progress</p>
+                        <section id="influencer-dashboard-content" class="influencer-dashboard-content" aria-label="Partner dashboard" hidden>
+                            <p class="influencer-dashboard-title">Your partner earnings</p>
                             <div class="influencer-dashboard-metrics">
                                 <div class="influencer-dashboard-metric">
-                                    <span>People in your network</span>
-                                    <strong id="influencer-referred-users">0</strong>
+                                    <span>Completed purchases</span>
+                                    <strong id="influencer-completed-transactions">0</strong>
                                 </div>
                                 <div class="influencer-dashboard-metric">
                                     <span>Total earnings</span>
                                     <strong id="influencer-earnings">₦0.00</strong>
                                 </div>
                             </div>
-                            <div class="influencer-dashboard-code">
-                                <div>
-                                    <span>Your partner code</span>
-                                    <strong id="influencer-referral-code">••••••••••••••••</strong>
-                                </div>
-                                <button id="influencer-code-copy" class="influencer-code-copy" type="button">Copy code</button>
-                            </div>
-                            <p id="influencer-code-status" class="influencer-code-status" role="status" aria-live="polite"></p>
+                            <p class="influencer-dashboard-note">Earn 10% of SarkiData’s profit on every completed bundle purchase, from any customer.</p>
                         </section>
                     </div>
                 </div>
@@ -5121,12 +5069,10 @@ input::placeholder, select::placeholder {
             status.textContent = '';
             try {
                 const dashboard = await requestJson('/api/influencer/dashboard');
-                document.getElementById('influencer-referred-users').textContent =
-                    Number(dashboard.referredUsers || 0).toLocaleString('en-NG');
+                document.getElementById('influencer-completed-transactions').textContent =
+                    Number(dashboard.completedTransactions || 0).toLocaleString('en-NG');
                 document.getElementById('influencer-earnings').textContent =
                     formatBalance(dashboard.earningsKobo || '0');
-                document.getElementById('influencer-referral-code').textContent = dashboard.referralCode;
-                document.getElementById('influencer-code-status').textContent = '';
                 influencerAccessStatus = 'active';
                 renderInfluencerAccess();
                 setWalletCardMode('influencer');
@@ -5166,31 +5112,6 @@ input::placeholder, select::placeholder {
                 status.hidden = false;
             } finally {
                 submit.disabled = false;
-            }
-        }
-
-        async function copyInfluencerReferralCode() {
-            const code = document.getElementById('influencer-referral-code').textContent.trim();
-            const status = document.getElementById('influencer-code-status');
-            if (!code || code.startsWith('•')) return;
-            try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(code);
-                } else {
-                    const helper = document.createElement('textarea');
-                    helper.value = code;
-                    helper.setAttribute('readonly', '');
-                    helper.style.position = 'fixed';
-                    helper.style.opacity = '0';
-                    document.body.appendChild(helper);
-                    helper.select();
-                    const copied = document.execCommand('copy');
-                    helper.remove();
-                    if (!copied) throw new Error('Clipboard copy failed');
-                }
-                status.textContent = 'Partner code copied.';
-            } catch {
-                status.textContent = 'Could not copy. Select the code to copy it.';
             }
         }
 
@@ -5858,21 +5779,26 @@ input::placeholder, select::placeholder {
                 const priceCell = document.createElement('td');
                 const price = document.createElement('strong');
                 price.className = 'plan-price';
-                const canChoosePlan = plan.network === selectedNetwork && typeof plan.offerId === 'string';
-                price.textContent = canChoosePlan ? formatPlanPrice(plan.amountKobo) : '—';
-                if (!canChoosePlan) price.setAttribute('aria-label', 'Price coming soon');
+                const hasPlan = plan.network === selectedNetwork && typeof plan.offerId === 'string';
+                const canChoosePlan = hasPlan && plan.available !== false;
+                price.textContent = hasPlan ? formatPlanPrice(plan.amountKobo) : '—';
+                if (!hasPlan) price.setAttribute('aria-label', 'Price coming soon');
                 priceCell.append(price);
 
                 const actionCell = document.createElement('td');
                 const chooseButton = document.createElement('button');
                 chooseButton.type = 'button';
                 chooseButton.className = 'plan-select-button';
-                chooseButton.textContent = plan.special ? 'Get special' : 'Choose';
+                chooseButton.textContent = plan.available === false
+                    ? 'Unavailable'
+                    : plan.special ? 'Get special' : 'Choose';
                 chooseButton.disabled = !canChoosePlan;
                 chooseButton.setAttribute(
                     'aria-label',
                     canChoosePlan
                         ? `Choose ${networkName} ${plan.size} for ${formatPlanPrice(plan.amountKobo)}`
+                        : hasPlan
+                            ? `${networkName} ${plan.size} bundle is currently unavailable.`
                         : `${networkName} ${plan.size} bundle. Pricing and plan details coming soon.`
                 );
                 if (canChoosePlan) {
@@ -6406,12 +6332,6 @@ input::placeholder, select::placeholder {
         document.getElementById('signup-form').addEventListener('submit', (event) => {
             submitAuthForm(event, event.currentTarget, '/api/auth/signup', document.getElementById('signup-error'));
         });
-        document.getElementById('signup-referral-code').addEventListener('input', (event) => {
-            event.currentTarget.value = event.currentTarget.value
-                .replace(/[^a-f0-9]/gi, '')
-                .toUpperCase()
-                .slice(0, 16);
-        });
         document.getElementById('admin-login-back').addEventListener('click', () => showWalletPage());
         document.getElementById('admin-logout-button').addEventListener('click', async () => {
             try {
@@ -6480,7 +6400,6 @@ input::placeholder, select::placeholder {
         document.getElementById('influencer-dashboard-close').addEventListener('click', () => {
             setWalletCardMode('balance');
         });
-        document.getElementById('influencer-code-copy').addEventListener('click', copyInfluencerReferralCode);
         document.getElementById('data-button').addEventListener('click', showPlansPage);
         depositButton.addEventListener('click', () => {
             setDepositCardShowing(depositButton.getAttribute('aria-expanded') !== 'true');
