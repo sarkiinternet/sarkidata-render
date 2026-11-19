@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import { createTelegramBot, escapeTelegramHtml, formatNairaFromKobo, telegramSecretMatches } from "./telegram-bot.mjs";
 import { listDataPlans } from "./data-sales.mjs";
 
@@ -118,7 +119,7 @@ class MemoryPool {
     }
 }
 
-function makeHarness({ account = null, purchaseDataBundle } = {}) {
+function makeHarness({ account = null, purchaseDataBundle, env } = {}) {
     const pool = new MemoryPool(account);
     const requests = [];
     const virtualAccountCalls = [];
@@ -144,7 +145,7 @@ function makeHarness({ account = null, purchaseDataBundle } = {}) {
             assert.ok(Buffer.isBuffer(password));
             return Buffer.concat([Buffer.from("test-hash"), salt]).subarray(0, 64);
         },
-        env: {
+        env: env || {
             TELEGRAM_BOT_TOKEN: "test-bot-token",
             TELEGRAM_WEBHOOK_SECRET: "test-webhook-secret",
         },
@@ -164,6 +165,22 @@ test("webhook secret comparison is exact and timing-safe", () => {
     assert.equal(telegramSecretMatches("wrong-value", "secret-value"), false);
     assert.equal(telegramSecretMatches("", "secret-value"), false);
     assert.equal(telegramSecretMatches("secret-value", ""), false);
+});
+
+test("invalid configured webhook secret falls back to a token-derived secret", () => {
+    const token = "test-bot-token";
+    const { bot } = makeHarness({
+        env: {
+            TELEGRAM_BOT_TOKEN: token,
+            TELEGRAM_WEBHOOK_SECRET: "secret with invalid characters",
+        },
+    });
+    const derived = createHmac("sha256", token)
+        .update("sarkidata-telegram-webhook-v1")
+        .digest("base64url");
+    assert.equal(bot.isConfigured(), true);
+    assert.equal(bot.isAuthorizedWebhook(derived), true);
+    assert.equal(bot.isAuthorizedWebhook("secret with invalid characters"), false);
 });
 
 test("Telegram text helpers format prices and escape user-controlled markup", () => {

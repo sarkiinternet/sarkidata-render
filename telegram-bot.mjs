@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { DataSalesError } from "./data-sales.mjs";
 
 const TELEGRAM_API_BASE = "https://api.telegram.org";
@@ -7,6 +7,7 @@ const UPDATE_RETENTION_DAYS = 30;
 const USER_RATE_WINDOW_MS = 60_000;
 const USER_RATE_LIMIT = 45;
 const BOT_SESSION_MINUTES = 30;
+const WEBHOOK_SECRET_PATTERN = /^[A-Za-z0-9_-]{1,256}$/;
 
 export function telegramSecretMatches(received, expected) {
     if (typeof received !== "string" || !received || typeof expected !== "string" || !expected) {
@@ -113,7 +114,16 @@ export function createTelegramBot({
     let lastUpdateCleanupAt = 0;
 
     const botToken = () => env.TELEGRAM_BOT_TOKEN?.trim() || "";
-    const webhookSecret = () => env.TELEGRAM_WEBHOOK_SECRET?.trim() || "";
+    const webhookSecret = () => {
+        const configured = env.TELEGRAM_WEBHOOK_SECRET?.trim() || "";
+        if (WEBHOOK_SECRET_PATTERN.test(configured)) return configured;
+        const token = botToken();
+        return token
+            ? createHmac("sha256", token)
+                .update("sarkidata-telegram-webhook-v1")
+                .digest("base64url")
+            : "";
+    };
 
     function isConfigured() {
         return Boolean(botToken() && webhookSecret());
