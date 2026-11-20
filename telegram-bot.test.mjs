@@ -274,7 +274,7 @@ test("bundle confirmation reuses wallet purchase logic and one idempotency key",
 
     await bot.handleUpdate(callback(10, "network:mtn"));
     await bot.handleUpdate(callback(11, "offer:mtn-1gb"));
-    assert.match(requests.at(-1).payload.text, /₦390\.00/);
+    assert.match(requests.at(-1).payload.text, /₦450\.00/);
     await bot.handleUpdate({
         update_id: 12,
         message: {
