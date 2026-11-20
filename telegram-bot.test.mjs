@@ -321,3 +321,28 @@ test("unavailable bundles are omitted from the network menu", async () => {
     assert.match(buttonLabels, /Airtel 1 GB \(SOCIAL\)/);
     assert.doesNotMatch(buttonLabels, /Airtel 1 GB \(3 days\)/);
 });
+
+test("MTN TikTok bundle is featured first with its price in the menu", async () => {
+    const account = {
+        telegram_user_id: "91",
+        user_id: "00000000-0000-4000-8000-000000000091",
+        phone_e164: "+2348012345678",
+        full_name: "Ada Sarki",
+    };
+    const { bot, requests } = makeHarness({ account });
+    await bot.handleUpdate({
+        update_id: 21,
+        callback_query: {
+            id: "cb-21",
+            from: { id: 91 },
+            data: "network:mtn",
+            message: { message_id: 11, chat: { id: 91, type: "private" } },
+        },
+    });
+    const menu = requests.at(-1).payload;
+    const buttonLabels = menu.reply_markup.inline_keyboard
+        .flat()
+        .map((button) => button.text);
+    assert.match(menu.text, /Featured TikTok bundle: 2GB for ₦650\.00/);
+    assert.match(buttonLabels[0], /🔥 TikTok 2 GB · ₦650\.00/);
+});

@@ -468,15 +468,20 @@ export function createTelegramBot({
 
     async function showPlans(chatId, messageId, network) {
         const plans = listDataPlans().filter((plan) => plan.network === network && plan.available);
+        plans.sort((left, right) => Number(right.special === true) - Number(left.special === true));
         const buttons = plans.map((plan) => [{
-            text: `${telegramProductName(plan.name)} · ${formatNairaFromKobo(plan.amountKobo)}`,
+            text: `${plan.special ? "🔥 " : ""}${telegramProductName(plan.name)} · ${formatNairaFromKobo(plan.amountKobo)}`,
             callback_data: `offer:${plan.offerId}`,
         }]);
         buttons.push([{ text: "Choose another network", callback_data: "nav:buy" }]);
+        const featuredPlan = plans.find((plan) => plan.special);
+        const featuredCopy = featuredPlan
+            ? `\n🔥 Featured TikTok bundle: ${featuredPlan.size} for ${formatNairaFromKobo(featuredPlan.amountKobo)}.`
+            : "";
         return editOrSend(
             chatId,
             messageId,
-            `<b>${networkLabel(network)} bundles</b>\nChoose an available bundle below.`,
+            `<b>${networkLabel(network)} bundles</b>${featuredCopy}\nChoose an available bundle below.`,
             inlineKeyboard(buttons),
         );
     }
