@@ -189,6 +189,11 @@ test("Telegram text helpers format prices and escape user-controlled markup", ()
     assert.equal(escapeTelegramHtml("<b>Ada & 'Co'</b>"), "&lt;b&gt;Ada &amp; &#39;Co&#39;&lt;/b&gt;");
 });
 
+test("MTN 2GB plan uses the updated ₦890 price", () => {
+    const plan = listDataPlans().find((candidate) => candidate.offerId === "mtn-2gb");
+    assert.equal(plan?.amountKobo, "89000");
+});
+
 test("unlinked /start asks for the sender's own phone and duplicate updates are ignored", async () => {
     const { bot, requests } = makeHarness();
     const update = {
