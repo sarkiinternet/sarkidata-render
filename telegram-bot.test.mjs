@@ -314,4 +314,10 @@ test("unavailable bundles are omitted from the network menu", async () => {
         },
     });
     assert.doesNotMatch(requests.at(-1).payload.text, /Airtel 8 GB/);
+    const buttonLabels = requests.at(-1).payload.reply_markup.inline_keyboard
+        .flat()
+        .map((button) => button.text)
+        .join("\n");
+    assert.match(buttonLabels, /Airtel 1 GB \(SOCIAL\)/);
+    assert.doesNotMatch(buttonLabels, /Airtel 1 GB \(3 days\)/);
 });

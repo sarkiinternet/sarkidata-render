@@ -40,6 +40,10 @@ export function formatNairaFromKobo(value) {
     return `₦${naira.toLocaleString("en-NG")}.${remainder}`;
 }
 
+function telegramProductName(value) {
+    return String(value).replace(/Airtel 1 GB \(3 days\)/g, "Airtel 1 GB (SOCIAL)");
+}
+
 function cleanNamePart(value) {
     return String(value || "")
         .replace(/[\u0000-\u001f\u007f]/g, "")
@@ -465,7 +469,7 @@ export function createTelegramBot({
     async function showPlans(chatId, messageId, network) {
         const plans = listDataPlans().filter((plan) => plan.network === network && plan.available);
         const buttons = plans.map((plan) => [{
-            text: `${plan.name} · ${formatNairaFromKobo(plan.amountKobo)}`,
+            text: `${telegramProductName(plan.name)} · ${formatNairaFromKobo(plan.amountKobo)}`,
             callback_data: `offer:${plan.offerId}`,
         }]);
         buttons.push([{ text: "Choose another network", callback_data: "nav:buy" }]);
@@ -488,7 +492,7 @@ export function createTelegramBot({
             );
         }
         const summary = orders.slice(0, 5).map((order) =>
-            `• <b>${escapeTelegramHtml(order.product)}</b> — ${escapeTelegramHtml(statusDescription(order.status))}\n  ${formatNairaFromKobo(order.amountKobo)} · ${escapeTelegramHtml(order.recipient)}`,
+            `• <b>${escapeTelegramHtml(telegramProductName(order.product))}</b> — ${escapeTelegramHtml(statusDescription(order.status))}\n  ${formatNairaFromKobo(order.amountKobo)} · ${escapeTelegramHtml(order.recipient)}`,
         ).join("\n");
         return editOrSend(
             chatId,
@@ -545,7 +549,7 @@ export function createTelegramBot({
         return editOrSend(
             chatId,
             messageId,
-            `<b>${escapeTelegramHtml(plan.name)}</b> · ${formatNairaFromKobo(plan.amountKobo)}\n\nSend the Nigerian number that should receive this bundle.`,
+            `<b>${escapeTelegramHtml(telegramProductName(plan.name))}</b> · ${formatNairaFromKobo(plan.amountKobo)}\n\nSend the Nigerian number that should receive this bundle.`,
             inlineKeyboard([[{ text: "Cancel", callback_data: "purchase:cancel" }]]),
         );
     }
@@ -642,7 +646,7 @@ export function createTelegramBot({
             });
             return sendMessage(
                 chatId,
-                `<b>Review your order</b>\n${escapeTelegramHtml(plan.name)}\nRecipient: <code>${escapeTelegramHtml(phone)}</code>\nTotal: <b>${formatNairaFromKobo(plan.amountKobo)}</b>\n\nYour Sarki wallet will be charged only after you confirm.`,
+                `<b>Review your order</b>\n${escapeTelegramHtml(telegramProductName(plan.name))}\nRecipient: <code>${escapeTelegramHtml(phone)}</code>\nTotal: <b>${formatNairaFromKobo(plan.amountKobo)}</b>\n\nYour Sarki wallet will be charged only after you confirm.`,
                 inlineKeyboard([[
                     { text: "Confirm purchase", callback_data: "purchase:confirm" },
                     { text: "Cancel", callback_data: "purchase:cancel" },
@@ -731,7 +735,7 @@ export function createTelegramBot({
                 return editOrSend(
                     chat.id,
                     messageId,
-                    `<b>${escapeTelegramHtml(statusDescription(result.order.status))}</b>\n${escapeTelegramHtml(result.message)}\nWallet balance: <b>${formatNairaFromKobo(result.balanceKobo)}</b>`,
+                    `<b>${escapeTelegramHtml(statusDescription(result.order.status))}</b>\n${escapeTelegramHtml(telegramProductName(result.message))}\nWallet balance: <b>${formatNairaFromKobo(result.balanceKobo)}</b>`,
                     inlineKeyboard([
                         [{ text: "Check recent orders", callback_data: "nav:orders" }],
                         [{ text: "Back to menu", callback_data: "nav:home" }],
