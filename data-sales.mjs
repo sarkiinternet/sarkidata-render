@@ -29,7 +29,7 @@ export const DATA_OFFERS = Object.freeze({
         network: 1,
         plan: 573,
         amountKobo: 89000,
-        profitKobo: 11000,
+        profitKobo: 6000,
         name: "MTN 2 GB",
         size: "2GB",
     }),
