@@ -1314,6 +1314,9 @@ const server = createServer(async (request, response) => {
             await handlePayVesselWebhook(request, response);
             return;
         }
+        if (pathname === "/healthz" && request.method === "GET") {
+            return sendJson(response, 200, { status: "ok" });
+        }
         if (pathname.startsWith("/api/")) {
             await handleApi(request, response, pathname);
             return;
