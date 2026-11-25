@@ -11,6 +11,7 @@ import {
     listRecentDataOrders,
     purchaseDataBundle,
 } from "./data-sales.mjs";
+import { createTelegramBot } from "./telegram-bot.mjs";
 const scrypt = promisify(scryptCallback);
 const PORT = Number(process.env.PORT || 3000);
 const HOST = "0.0.0.0";
@@ -66,6 +67,16 @@ const PAYVESSEL_API_SECRET = process.env.PAYVESSEL_API_SECRET || "";
 const PAYVESSEL_WEBHOOK_SECRET = process.env.PAYVESSEL_WEBHOOK_SECRET || PAYVESSEL_API_SECRET;
 const PAYVESSEL_BUSINESS_ID = process.env.PAYVESSEL_BUSINESS_ID || "";
 const PAYVESSEL_9PSB_BANK_CODE = "120001";
+const telegramBot = createTelegramBot({
+    getPool,
+    listDataPlans,
+    listRecentDataOrders,
+    purchaseDataBundle,
+    createVirtualAccounts,
+    listVirtualAccounts,
+    normalizePhone,
+    derivePasswordHash,
+});
 
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
     throw new Error("PORT must be a valid TCP port.");
@@ -574,6 +585,20 @@ async function handlePayVesselWebhook(request, response) {
     } finally {
         connection.release();
     }
+}
+
+async function handleTelegramWebhook(request, response) {
+    if (!telegramBot.isConfigured()) {
+        return sendJson(response, 503, { error: "Telegram bot is not configured." });
+    }
+    const secret = getFirstHeaderValue(request.headers["x-telegram-bot-api-secret-token"]);
+    if (!telegramBot.isAuthorizedWebhook(secret)) {
+        return sendJson(response, 401, { error: "Invalid Telegram webhook secret." });
+    }
+
+    const update = await readJsonBody(request);
+    await telegramBot.handleUpdate(update);
+    return sendJson(response, 200, { ok: true });
 }
 
 async function signup(request, response) {
@@ -1314,8 +1339,9 @@ const server = createServer(async (request, response) => {
             await handlePayVesselWebhook(request, response);
             return;
         }
-        if (pathname === "/healthz" && request.method === "GET") {
-            return sendJson(response, 200, { status: "ok" });
+        if (pathname === "/api/telegram/webhook" && request.method === "POST") {
+            await handleTelegramWebhook(request, response);
+            return;
         }
         if (pathname.startsWith("/api/")) {
             await handleApi(request, response, pathname);
