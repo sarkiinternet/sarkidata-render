@@ -1,4 +1,4 @@
-const CACHE_NAME = "sarki-app-shell-v4";
+const CACHE_NAME = "sarki-app-shell-v5";
 const APP_SHELL = [
     "/",
     "/manifest.webmanifest",
