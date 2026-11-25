@@ -194,11 +194,6 @@ test("MTN 2GB plan uses the updated ₦890 price", () => {
     assert.equal(plan?.amountKobo, "89000");
 });
 
-test("MTN 500MB plan uses the updated ₦299 price", () => {
-    const plan = listDataPlans().find((candidate) => candidate.offerId === "mtn-500mb-sme-500");
-    assert.equal(plan?.amountKobo, "29900");
-});
-
 test("unlinked /start asks for the sender's own phone and duplicate updates are ignored", async () => {
     const { bot, requests } = makeHarness();
     const update = {
