@@ -7,3 +7,4 @@
 - [PayVessel balance sync](payvessel-balance-sync.md) — Webhooks update the database, not an already-open browser; avoid recurring balance polling unless real-time sync is explicitly requested.
 - [Sarki partner earnings](sarki-partner-earnings.md) — Active partners earn 10% of per-bundle net profit on every completed purchase, without signup attribution.
 - [Influencer account access](sarki-influencer-access.md) — Influencer access is linked to an existing signed-in Sarki account through a one-use admin invite.
+- [Telegram integration retired](telegram-integration-retired.md) — Do not add Telegram bot integration unless the user explicitly requests it again.
