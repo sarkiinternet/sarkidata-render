@@ -1,10 +1,10 @@
-const CACHE_NAME = "sarki-app-shell-v6";
+const CACHE_NAME = "sarki-app-shell-v4";
 const APP_SHELL = [
     "/",
     "/manifest.webmanifest",
     "/sarki-logo.jpg",
-    "/pwa-icon-192.png?v=2",
-    "/pwa-icon-512.png?v=2",
+    "/pwa-icon-192.png",
+    "/pwa-icon-512.png",
     "/pwa-screenshot-mobile.png",
 ];
 
